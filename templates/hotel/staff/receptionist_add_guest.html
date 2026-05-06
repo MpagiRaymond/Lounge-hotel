@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Reception · Add guest</span>{% endblock %}
+{% block title %}Add guest · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/receptionist_tabs.html" %}
+
+<section class="max-w-xl rounded-2xl border border-slate-800 bg-slate-900 p-8">
+    <h1 class="text-xl font-semibold text-white">Add guest account</h1>
+    <p class="mt-2 text-sm text-slate-400">
+        Creates a guest login for the portal. You do <strong class="text-slate-300">not</strong> set a password here — the system assigns a temporary one (digits 1–9).
+        Share the username with the guest and tell them the temporary password; on first sign-in they must choose a new password before using the portal.
+    </p>
+
+    <form method="post" class="mt-8 space-y-5">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-200">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+        <div>
+            <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ field.label }}</label>
+            <div class="mt-1">{{ field }}</div>
+            {% if field.help_text %}<p class="mt-1 text-xs text-slate-600">{{ field.help_text }}</p>{% endif %}
+            {% if field.errors %}<p class="mt-1 text-xs text-red-400">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Create account</button>
+            <a href="{% url 'hotel:receptionist_guest_records' %}" class="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

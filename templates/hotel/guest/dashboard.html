@@ -1,0 +1,330 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Guest · LOUNGE HOTEL</span>{% endblock %}
+{% block title %}Guest dashboard · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<div class="grid gap-6 lg:grid-cols-3">
+    <section class="overflow-hidden lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900">
+        <div class="aspect-[5/1] w-full max-h-32 overflow-hidden bg-slate-800 sm:max-h-none">
+            <img src="{{ guest_banner_urls.guest_dashboard_overview }}" alt="" class="h-full w-full object-cover" width="800" height="160" loading="lazy" />
+        </div>
+        <div class="p-6">
+        <h2 class="text-lg font-semibold text-white">Overview</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+            <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+                <div class="aspect-[2/1] w-full overflow-hidden bg-slate-800">
+                    <img src="{{ guest_banner_urls.guest_dashboard_stat_left }}" alt="" class="h-full w-full object-cover" width="320" height="160" loading="lazy" />
+                </div>
+                <div class="p-4">
+                    <p class="text-xs text-slate-400 uppercase tracking-wide">Active itineraries</p>
+                    <p class="mt-1 text-3xl font-bold text-lounge-gold">{{ active_stay_count }}</p>
+                </div>
+            </div>
+            <a href="{% url 'hotel:guest_notifications' %}" class="group block overflow-hidden rounded-xl border border-slate-800 bg-slate-950 transition hover:border-lounge-gold/40 hover:ring-1 hover:ring-lounge-gold/20">
+                <div class="aspect-[2/1] w-full overflow-hidden bg-slate-800">
+                    <img src="{{ guest_banner_urls.guest_dashboard_stat_right }}" alt="" class="h-full w-full object-cover" width="320" height="160" loading="lazy" />
+                </div>
+                <div class="p-4">
+                    <p class="flex items-center justify-between gap-2 text-xs text-slate-400 uppercase tracking-wide">
+                        <span>Unread notifications</span>
+                        {% include "includes/unread_badge.html" with count=guest_unread_notifications_count label="Unread in inbox" %}
+                    </p>
+                    <p class="mt-1 text-3xl font-bold text-white group-hover:text-lounge-gold">{{ unread_notifications }}</p>
+                </div>
+            </a>
+        </div>
+        <p class="mt-4 text-sm text-slate-400">Use the sidebar for service requests, complaints, feedback, and more. View confirmed stays anytime under My stays.</p>
+        </div>
+    </section>
+    <section class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div class="aspect-[2/1] w-full overflow-hidden bg-slate-800">
+            <img src="{{ guest_banner_urls.guest_dashboard_property }}" alt="" class="h-full w-full object-cover" width="400" height="200" loading="lazy" />
+        </div>
+        <div class="p-6">
+        <h2 class="text-lg font-semibold text-white">Property care</h2>
+        {% if hygiene_alerts %}
+        <ul class="mt-3 space-y-2 text-sm">
+            {% for alert in hygiene_alerts %}
+            <li class="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-amber-200">
+                {{ alert.item }} — {{ alert.detail }}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mt-3 text-sm text-slate-400">Sanitation and towel stock signals are nominal.</p>
+        {% endif %}
+        </div>
+    </section>
+</div>
+
+<section class="mt-8">
+    <p class="text-xs uppercase tracking-widest text-lounge-gold">Book via payment</p>
+    <h2 class="mt-1 text-2xl font-semibold text-white">Rooms &amp; rates</h2>
+    <p class="mt-2 max-w-3xl text-sm text-slate-400">
+        Choose a room, then confirm dates and simulated payment in the booking window—your stay amount is nights × nightly rate.
+    </p>
+
+    {% if room_cards %}
+    <div class="mt-6 flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/50 p-4 sm:flex-row sm:flex-wrap sm:items-end">
+        <div class="min-w-[12rem] flex-1">
+            <label class="block text-xs text-slate-400" for="lh-filter-search">Search</label>
+            <input id="lh-filter-search" type="search" autocomplete="off" placeholder="Room #, title, keywords…"
+                class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold" />
+        </div>
+        <div>
+            <label class="block text-xs text-slate-400" for="lh-filter-guests">Min. guests</label>
+            <select id="lh-filter-guests"
+                class="mt-1 w-full min-w-[9rem] rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold sm:w-auto">
+                <option value="">Any</option>
+                <option value="2">2+</option>
+                <option value="3">3+</option>
+                <option value="4">4+</option>
+                <option value="5">5+</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs text-slate-400" for="lh-filter-price">Max price / night</label>
+            <select id="lh-filter-price"
+                class="mt-1 w-full min-w-[10rem] rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold sm:w-auto">
+                <option value="">Any</option>
+                <option value="400000">Up to USh 400,000</option>
+                <option value="550000">Up to USh 550,000</option>
+                <option value="700000">Up to USh 700,000</option>
+                <option value="1500000">Up to USh 1,500,000</option>
+            </select>
+        </div>
+        <p class="text-xs text-slate-500 sm:ml-auto sm:self-end"><span id="lh-filter-count" class="text-slate-300"></span></p>
+    </div>
+
+    <div id="lh-room-grid" class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        {% for room in room_cards %}
+        <article
+            class="lh-room-card flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-b from-slate-900 to-slate-950 shadow-lg shadow-black/20 transition-opacity"
+            data-price="{{ room.price_per_night }}"
+            data-guests="{{ room.max_guests }}"
+            data-search="{{ room.room_number|lower }} {{ room.title|lower }} {{ room.description|default:''|lower }}">
+            <div class="aspect-[4/3] w-full shrink-0 overflow-hidden bg-slate-800">
+                <img src="{{ room.get_card_image_url }}" alt="{{ room.title }} — room photo" class="h-full w-full object-cover" width="400" height="300" loading="lazy" />
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-lounge-gold">Room {{ room.room_number }}</p>
+            <h3 class="mt-2 text-lg font-semibold text-white">{{ room.title }}</h3>
+            <p class="mt-3 text-2xl font-bold text-lounge-gold">{{ currency_symbol }} {{ room.price_per_night|floatformat:0|intcomma }}</p>
+            <p class="text-xs text-slate-500">per night · max {{ room.max_guests }} guests</p>
+            {% if room.description %}
+            <p class="mt-3 flex-1 text-sm leading-relaxed text-slate-400">{{ room.description }}</p>
+            {% else %}
+            <div class="flex-1"></div>
+            {% endif %}
+
+            <button type="button"
+                class="lh-open-book mt-5 w-full rounded-xl border border-lounge-gold/40 bg-lounge-gold/10 px-4 py-2.5 text-sm font-semibold text-lounge-gold transition hover:bg-lounge-gold/20"
+                data-room-id="{{ room.pk }}"
+                data-room-label="Room {{ room.room_number }}"
+                data-room-title="{{ room.title }}"
+                data-price-night="{{ room.price_per_night }}">
+                Book &amp; pay
+            </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <p id="lh-room-empty" class="mt-6 hidden text-center text-sm text-slate-500">No rooms match your filters—try widening search or price.</p>
+    {% else %}
+    <p class="mt-4 text-sm text-slate-500">No rooms are published yet. Ask administration to activate inventory.</p>
+    {% endif %}
+</section>
+
+{# Booking modal — check-in / check-out / payment submitted with room choice #}
+<div id="lh-book-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" aria-hidden="true">
+    <div id="lh-book-modal" role="dialog" aria-modal="true" aria-labelledby="lh-book-heading"
+        class="relative w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl shadow-black/60">
+        <button type="button" id="lh-book-close-x"
+            class="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            aria-label="Close">&times;</button>
+        <div class="border-b border-slate-800 p-6 pr-12">
+            <p id="lh-book-heading" class="text-lg font-semibold text-white">Complete booking</p>
+            <p class="mt-1 text-sm text-slate-400"><span id="lh-book-room-line"></span></p>
+        </div>
+        <form method="post" class="space-y-4 p-6" id="lh-book-form" data-lh-validate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="book_pay_room">
+            <input type="hidden" name="room" id="lh-modal-room">
+
+            <div>
+                <label class="block text-xs text-slate-400">Check-in</label>
+                <input required type="date" name="check_in" id="lh-modal-check-in"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold" />
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400">Check-out</label>
+                <input required type="date" name="check_out" id="lh-modal-check-out"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold" />
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400">Simulated payment method</label>
+                <select name="method"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold">
+                    <option value="card">Card</option>
+                    <option value="mobile_money">Mobile money</option>
+                    <option value="cash">Cash</option>
+                </select>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950 px-4 py-3">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Estimated total</p>
+                <p class="mt-1 text-xl font-bold text-lounge-gold" id="lh-modal-total">—</p>
+                <p class="mt-1 text-[10px] text-slate-500">Updates when both dates are set. Simulated gateway only—no money moves.</p>
+            </div>
+            <button type="submit"
+                class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">
+                Pay &amp; reserve room
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    var grid = document.getElementById('lh-room-grid');
+    var cards = grid ? grid.querySelectorAll('.lh-room-card') : [];
+    var totalCards = cards.length;
+    var searchEl = document.getElementById('lh-filter-search');
+    var guestsEl = document.getElementById('lh-filter-guests');
+    var priceEl = document.getElementById('lh-filter-price');
+    var countEl = document.getElementById('lh-filter-count');
+    var emptyEl = document.getElementById('lh-room-empty');
+
+    function applyFilters() {
+        if (!grid) return;
+        var q = (searchEl && searchEl.value || '').trim().toLowerCase();
+        var minG = guestsEl && guestsEl.value ? parseInt(guestsEl.value, 10) : 0;
+        var maxP = priceEl && priceEl.value ? parseFloat(priceEl.value) : null;
+        var visible = 0;
+        cards.forEach(function (card) {
+            var search = card.getAttribute('data-search') || '';
+            var price = parseFloat(card.getAttribute('data-price'));
+            var guests = parseInt(card.getAttribute('data-guests'), 10);
+            var okSearch = !q || search.indexOf(q) !== -1;
+            var okGuests = !minG || guests >= minG;
+            var okPrice = maxP == null || price <= maxP;
+            var show = okSearch && okGuests && okPrice;
+            card.classList.toggle('hidden', !show);
+            if (show) visible++;
+        });
+        if (countEl) countEl.textContent = visible === totalCards
+            ? totalCards + ' room' + (totalCards !== 1 ? 's' : '')
+            : 'Showing ' + visible + ' of ' + totalCards;
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible !== 0);
+    }
+
+    if (searchEl) searchEl.addEventListener('input', applyFilters);
+    if (guestsEl) guestsEl.addEventListener('change', applyFilters);
+    if (priceEl) priceEl.addEventListener('change', applyFilters);
+    applyFilters();
+
+    var overlay = document.getElementById('lh-book-overlay');
+    var form = document.getElementById('lh-book-form');
+    var modalRoom = document.getElementById('lh-modal-room');
+    var roomLine = document.getElementById('lh-book-room-line');
+    var checkIn = document.getElementById('lh-modal-check-in');
+    var checkOut = document.getElementById('lh-modal-check-out');
+    var totalOut = document.getElementById('lh-modal-total');
+    var priceNight = null;
+
+    function isoToday() {
+        var d = new Date();
+        var m = ('0' + (d.getMonth() + 1)).slice(-2);
+        var day = ('0' + d.getDate()).slice(-2);
+        return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function openModal() {
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+        if (checkIn) {
+            checkIn.min = isoToday();
+            checkIn.focus();
+        }
+        updateTotal();
+    }
+
+    function closeModal() {
+        if (!overlay) return;
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    function updateTotal() {
+        if (!totalOut || priceNight == null) return;
+        if (!checkIn || !checkOut || !checkIn.value || !checkOut.value) {
+            totalOut.textContent = '—';
+            return;
+        }
+        function parseLocal(s) {
+            var p = s.split('-');
+            return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+        }
+        var a = parseLocal(checkIn.value);
+        var b = parseLocal(checkOut.value);
+        var nights = Math.round((b - a) / 86400000);
+        if (nights <= 0) {
+            totalOut.textContent = '—';
+            return;
+        }
+        var t = nights * priceNight;
+        var sym = window.LH_CURRENCY_SYMBOL || 'USh';
+        totalOut.textContent = sym + ' ' + Math.round(t).toLocaleString() + ' (' + nights + ' night' + (nights !== 1 ? 's' : '') + ')';
+    }
+
+    document.querySelectorAll('.lh-open-book').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var rid = btn.getAttribute('data-room-id') || '';
+            var label = btn.getAttribute('data-room-label') || '';
+            var title = btn.getAttribute('data-room-title') || '';
+            if (roomLine) roomLine.textContent = label + ' · ' + title;
+            priceNight = parseFloat(btn.getAttribute('data-price-night'));
+            if (form) form.reset();
+            if (modalRoom) modalRoom.value = rid;
+            var act = form && form.querySelector('[name=action]');
+            if (act) act.value = 'book_pay_room';
+            openModal();
+            updateTotal();
+        });
+    });
+
+    if (checkIn) checkIn.addEventListener('change', function () {
+        if (checkOut && checkIn.value && (!checkOut.value || checkOut.value <= checkIn.value)) {
+            var d = new Date(checkIn.value);
+            d.setDate(d.getDate() + 1);
+            checkOut.min = checkIn.value;
+            var md = ('0' + (d.getMonth() + 1)).slice(-2);
+            var dd = ('0' + d.getDate()).slice(-2);
+            checkOut.value = d.getFullYear() + '-' + md + '-' + dd;
+        }
+        updateTotal();
+    });
+    if (checkOut) checkOut.addEventListener('change', updateTotal);
+
+    var closeBtn = document.getElementById('lh-book-close-x');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (overlay) overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) {
+            closeModal();
+        }
+    });
+
+    var modalPanel = document.getElementById('lh-book-modal');
+    if (modalPanel) modalPanel.addEventListener('click', function (e) { e.stopPropagation(); });
+})();
+</script>
+{% endblock %}

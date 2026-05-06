@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Reception · Guest records</span>{% endblock %}
+{% block title %}Guest records · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/receptionist_tabs.html" %}
+<p class="mb-6 text-sm text-slate-400">
+    Registered guest accounts with stay counts and current itinerary when they have a booked or in-house reservation. Update contact details from the desk when needed.
+</p>
+
+{% if editing_guest and edit_form %}
+<section class="mb-8 rounded-2xl border border-lounge-gold/40 bg-slate-900 p-6">
+    <h2 class="text-lg font-semibold text-white">Update guest — {{ editing_guest.username }}</h2>
+    <form method="post" class="mt-4 max-w-xl space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="update_guest">
+        <input type="hidden" name="guest_id" value="{{ editing_guest.pk }}">
+        {% for field in edit_form %}
+        <div>
+            <label for="{{ field.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ field.label }}</label>
+            <div class="mt-1">{{ field }}</div>
+            {% if field.errors %}<p class="mt-1 text-xs text-red-400">{{ field.errors.0 }}</p>{% endif %}
+        </div>
+        {% endfor %}
+        <div class="flex flex-wrap gap-3">
+            <button type="submit" class="rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Save</button>
+            <a href="{% url 'hotel:receptionist_guest_records' %}" class="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <h1 class="text-lg font-semibold text-white">Guest directory</h1>
+        <a href="{% url 'hotel:receptionist_export_guests_xlsx' %}" class="rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800">
+            Export Excel
+        </a>
+    </div>
+    <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800">
+        <table class="min-w-full divide-y divide-slate-800 text-sm">
+            <thead class="bg-slate-950 text-left text-xs uppercase text-slate-500">
+                <tr>
+                    <th class="px-4 py-3">Username</th>
+                    <th class="px-4 py-3">Name</th>
+                    <th class="px-4 py-3">Email</th>
+                    <th class="px-4 py-3">Phone</th>
+                    <th class="px-4 py-3">Stays</th>
+                    <th class="px-4 py-3">Current stay</th>
+                    <th class="px-4 py-3">Last on file</th>
+                    <th class="px-4 py-3"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+                {% for row in guest_records %}
+                {% with g=row.profile %}
+                <tr>
+                    <td class="px-4 py-3 font-mono text-xs text-white">{{ g.username }}</td>
+                    <td class="px-4 py-3 text-slate-200">{{ g.get_full_name|default:"—" }}</td>
+                    <td class="px-4 py-3 text-slate-400">{{ g.email|default:"—" }}</td>
+                    <td class="px-4 py-3 text-slate-400">{{ g.phone|default:"—" }}</td>
+                    <td class="px-4 py-3 text-slate-300">{{ g.total_stays }}</td>
+                    <td class="px-4 py-3 text-slate-300">
+                        {% if row.active_stay %}
+                            <span class="text-lounge-gold">{{ row.active_stay.room_number }}</span>
+                            <span class="text-xs text-slate-500">· {{ row.active_stay.get_status_display }}</span>
+                        {% else %}
+                            <span class="text-slate-500">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 text-slate-500">
+                        {% if row.last_stay %}
+                            {{ row.last_stay.check_out }} <span class="text-xs text-slate-600">· Rm {{ row.last_stay.room_number }}</span>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <a href="{% url 'hotel:receptionist_guest_records' %}?edit={{ g.pk }}" class="text-xs font-semibold text-lounge-gold hover:underline">Update</a>
+                    </td>
+                </tr>
+                {% endwith %}
+                {% empty %}
+                <tr>
+                    <td colspan="8" class="px-4 py-8 text-center text-slate-500">No guest accounts.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

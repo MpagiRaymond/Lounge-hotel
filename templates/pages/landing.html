@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}LOUNGE HOTEL · Hospitality operations, elevated{% endblock %}
+
+{% block extra_head %}
+<style>
+  .lh-hero-glow {
+    background: radial-gradient(ellipse 90% 55% at 50% -15%, rgba(212, 177, 93, 0.18), transparent 55%),
+                radial-gradient(ellipse 60% 40% at 100% 0%, rgba(59, 130, 246, 0.06), transparent 50%);
+  }
+  .lh-grid-bg {
+    background-image: linear-gradient(rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+</style>
+{% endblock %}
+
+{% block public_content %}
+<div class="relative overflow-hidden rounded-3xl border border-slate-800/80">
+    <img
+        src="https://images.unsplash.com/photo-1566073771259-6a850dd0a1b1?auto=format&amp;fit=crop&amp;w=2000&amp;q=80"
+        alt="Resort pool at dusk"
+        class="absolute inset-0 h-full w-full object-cover opacity-35"
+        width="2000"
+        height="1200"
+        loading="eager"
+        fetchpriority="high"
+    >
+    <div class="absolute inset-0 lh-hero-glow lh-grid-bg bg-slate-950/75"></div>
+    <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-lounge-gold/25 to-transparent"></div>
+
+    <div class="relative mx-auto max-w-5xl px-8 py-16 md:px-14 md:py-20">
+        <p class="text-center text-[11px] font-semibold uppercase tracking-[0.35em] text-lounge-gold md:text-left">
+            Independent luxury · Unified operations
+        </p>
+        <h1 class="mt-5 text-center text-4xl font-semibold tracking-tight text-white text-balance md:text-left md:text-5xl lg:text-6xl lg:leading-[1.1]">
+            Where guest experience meets <span class="text-lounge-gold">disciplined hospitality</span> management.
+        </h1>
+        <p class="mx-auto mt-6 max-w-2xl text-center text-lg leading-relaxed text-slate-400 md:mx-0 md:text-left">
+            LOUNGE HOTEL ties reservations, concierge workflows, housekeeping, and leadership insight into one calm console—crafted for teams who refuse clunky spreadsheets and scattered tools.
+        </p>
+
+        <div class="mt-10 flex flex-col items-center gap-4 sm:flex-row sm:justify-center md:justify-start">
+            <a href="{% url 'accounts:login' %}" class="inline-flex w-full justify-center rounded-xl bg-lounge-gold px-8 py-3.5 text-sm font-semibold text-slate-950 shadow-lg shadow-lounge-gold/15 transition hover:brightness-110 sm:w-auto">
+                Sign in to the platform
+            </a>
+            <a href="{% url 'accounts:signup' %}" class="inline-flex w-full justify-center rounded-xl border border-slate-600 bg-slate-900/40 px-8 py-3.5 text-sm font-semibold text-slate-100 backdrop-blur transition hover:border-slate-500 hover:bg-slate-800/50 sm:w-auto">
+                Create a guest account
+            </a>
+        </div>
+
+        <dl class="mt-14 grid grid-cols-1 gap-6 border-t border-slate-800/80 pt-12 sm:grid-cols-3">
+            <div class="text-center sm:text-left">
+                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500">Operations</dt>
+                <dd class="mt-2 text-2xl font-semibold text-white">One property</dd>
+                <dd class="mt-1 text-sm text-slate-500">Role-based dashboards for guests, staff, and management.</dd>
+            </div>
+            <div class="text-center sm:text-left">
+                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500">Trust</dt>
+                <dd class="mt-2 text-2xl font-semibold text-white">Simulated payments</dd>
+                <dd class="mt-1 text-sm text-slate-500">Safe training flows in USh for card, mobile money, and cash paths.</dd>
+            </div>
+            <div class="text-center sm:text-left">
+                <dt class="text-xs font-medium uppercase tracking-wider text-slate-500">Intelligence</dt>
+                <dd class="mt-2 text-2xl font-semibold text-white">Daily briefings</dd>
+                <dd class="mt-1 text-sm text-slate-500">Manager digest with inventory and service signals.</dd>
+            </div>
+        </dl>
+    </div>
+</div>
+
+<section class="mx-auto mt-16 max-w-5xl px-4 md:px-0">
+    <p class="text-center text-[11px] font-semibold uppercase tracking-[0.35em] text-lounge-gold">A glimpse of the stay</p>
+    <h2 class="mt-3 text-center text-2xl font-semibold text-white md:text-3xl">Spaces designed for rest and celebration</h2>
+    <p class="mx-auto mt-3 max-w-2xl text-center text-sm text-slate-400">Real photography sets the tone for what guests can expect—serene rooms, thoughtful dining, and calm arrival moments.</p>
+    <div class="mt-10 grid gap-4 sm:grid-cols-3">
+        <figure class="group overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-black/30">
+            <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Sunlit hotel bedroom with crisp linens" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" width="900" height="675" loading="lazy">
+            <figcaption class="border-t border-slate-800 px-4 py-3 text-xs text-slate-400">Guest rooms · light-filled comfort</figcaption>
+        </figure>
+        <figure class="group overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-black/30">
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Hotel lobby with warm lighting" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" width="900" height="675" loading="lazy">
+            <figcaption class="border-t border-slate-800 px-4 py-3 text-xs text-slate-400">Arrival · warm welcome</figcaption>
+        </figure>
+        <figure class="group overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 shadow-lg shadow-black/30 sm:col-span-1">
+            <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&amp;fit=crop&amp;w=900&amp;q=80" alt="Fine dining table setting" class="aspect-[4/3] w-full object-cover transition duration-500 group-hover:scale-105" width="900" height="675" loading="lazy">
+            <figcaption class="border-t border-slate-800 px-4 py-3 text-xs text-slate-400">Dining · slow evenings</figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="mx-auto mt-20 max-w-5xl">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+            <h2 class="text-2xl font-semibold text-white">Built for how serious hotels actually run</h2>
+            <p class="mt-2 max-w-xl text-slate-400">Every module shares the same design language—fast to learn, hard to outgrow.</p>
+        </div>
+    </div>
+
+    <div class="mt-10 grid gap-5 md:grid-cols-3">
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-lg shadow-black/20 transition hover:border-slate-700">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-lounge-gold/15 text-lounge-gold">◎</div>
+            <h3 class="mt-4 text-lg font-semibold text-white">Guest journey</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Room discovery, filtered inventory, modal booking with dates and simulated settlement—plus stays, recommendations, and service requests.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-lg shadow-black/20 transition hover:border-slate-700">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-lounge-gold/15 text-lounge-gold">▣</div>
+            <h3 class="mt-4 text-lg font-semibold text-white">Staff clarity</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Receptionist and housekeeping queues stay visible; low-stock awareness keeps housekeeping and procurement aligned.</p>
+        </article>
+        <article class="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 shadow-lg shadow-black/20 transition hover:border-slate-700">
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-lounge-gold/15 text-lounge-gold">◆</div>
+            <h3 class="mt-4 text-lg font-semibold text-white">Leadership lens</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-400">Exports, food reviews aggregation, feedback audit trails, and AI-assisted daily context for revenue and operations.</p>
+        </article>
+    </div>
+</section>
+
+<section class="mx-auto mt-16 max-w-5xl rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-950 to-slate-900 p-8 md:p-10">
+    <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-xl">
+            <h2 class="text-xl font-semibold text-white">Ready when your team is</h2>
+            <p class="mt-3 text-sm leading-relaxed text-slate-400">
+                Authenticate existing staff credentials or spin up a guest profile to explore booking and concierge flows end-to-end. No separate marketing site required—this is your operational front door.
+            </p>
+        </div>
+        <div class="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+            <a href="{% url 'accounts:login' %}" class="inline-flex justify-center rounded-xl bg-white px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-slate-100">
+                Access console
+            </a>
+            <a href="{% url 'accounts:signup' %}" class="inline-flex justify-center rounded-xl border border-slate-600 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-lounge-gold/50 hover:text-lounge-gold">
+                Try as a guest
+            </a>
+        </div>
+    </div>
+</section>
+
+<p class="mx-auto mt-14 max-w-5xl text-center text-xs text-slate-600">
+    © LOUNGE HOTEL management system · Internal training &amp; demo environment
+</p>
+{% endblock %}

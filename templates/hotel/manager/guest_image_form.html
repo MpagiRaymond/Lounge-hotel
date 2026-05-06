@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · {{ heading }}</span>{% endblock %}
+{% block title %}{{ heading }} · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="guest_images" %}
+<section class="mx-auto max-w-2xl rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <h1 class="text-xl font-semibold text-white">{{ heading }}</h1>
+    <p class="mt-2 text-sm text-slate-400">Use either an uploaded file <em>or</em> an external URL. Link to <strong class="text-slate-300">at most one</strong> placement below—or leave all placement fields empty for a library-only asset (not shown on the site until you edit it with a target).</p>
+
+    <form method="post" enctype="multipart/form-data" class="mt-6 space-y-5" data-lh-validate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <p class="text-sm text-rose-400">{{ form.non_field_errors.0 }}</p>
+        {% endif %}
+
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400" for="{{ form.title.id_for_label }}">Title</label>
+            {{ form.title }}
+            {% if form.title.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.title.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400" for="{{ form.alt_text.id_for_label }}">Alt text (accessibility)</label>
+            {{ form.alt_text }}
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400" for="{{ form.external_url.id_for_label }}">External image URL</label>
+            {{ form.external_url }}
+            {% if form.external_url.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.external_url.errors.0 }}</p>{% endif %}
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400" for="{{ form.image.id_for_label }}">Upload file</label>
+            {{ form.image }}
+            {% if is_edit and object.image %}
+            <p class="mt-1 text-xs text-slate-500">Current file: {{ object.image.name }}</p>
+            {% endif %}
+            {% if form.image.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.image.errors.0 }}</p>{% endif %}
+        </div>
+
+        <div class="border-t border-slate-800 pt-5">
+            <p class="text-xs font-semibold uppercase tracking-wide text-lounge-gold">Placement (optional)</p>
+            <p class="mt-1 text-xs text-slate-500">Set at most one: room, category, experience, or banner. Leave all empty for a draft in the library.</p>
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400">Room card</label>
+            {{ form.room }}
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400">All rooms in category (default card)</label>
+            {{ form.room_category }}
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400">Recommended experience card</label>
+            {{ form.recommended_item }}
+        </div>
+        <div>
+            <label class="mb-1 block text-xs font-medium text-slate-400">Page / panel banner</label>
+            {{ form.banner_key }}
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+            <button type="submit" class="rounded-xl bg-lounge-gold px-5 py-2.5 text-sm font-semibold text-slate-950 hover:opacity-90">Save</button>
+            <a href="{% url 'hotel:manager_guest_images' %}" class="rounded-xl border border-slate-600 px-5 py-2.5 text-sm text-slate-300 hover:bg-slate-800">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

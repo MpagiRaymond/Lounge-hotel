@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Guest · Dining orders</span>{% endblock %}
+{% block title %}Dining orders · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<section class="mb-6 rounded-2xl border border-slate-800 bg-slate-900/80 p-2">
+    <nav class="flex flex-wrap gap-1 text-sm" aria-label="Dining order sections">
+        <a href="{% url 'hotel:guest_orders' %}?tab=schedule" class="rounded-lg px-3 py-2 font-medium {% if order_tab == 'schedule' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Serving schedule</a>
+        <a href="{% url 'hotel:guest_orders' %}?tab=make_orders" class="rounded-lg px-3 py-2 font-medium {% if order_tab == 'make_orders' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Order menu</a>
+        <a href="{% url 'hotel:guest_orders' %}?tab=view_orders" class="rounded-lg px-3 py-2 font-medium {% if order_tab == 'view_orders' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">My orders</a>
+    </nav>
+</section>
+
+{% if order_tab == 'schedule' %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-8">
+    <h1 class="text-xl font-semibold text-white">Meal schedule</h1>
+    {% if meal_schedules %}
+    <ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {% for row in meal_schedules %}
+        <li class="rounded-lg border border-slate-800 bg-slate-950 px-3 py-3 text-sm">
+            <p class="font-medium text-white">{{ row.get_day_of_week_display }}</p>
+            <p class="mt-1 text-slate-400">{{ row.get_meal_type_display }}</p>
+            <p class="mt-1 text-xs text-slate-500">{{ row.start_time|time:"H:i" }} - {{ row.end_time|time:"H:i" }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="mt-4 text-sm text-slate-500">Meal timings not published yet.</p>
+    {% endif %}
+</section>
+{% elif order_tab == 'make_orders' %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+    <h1 class="text-xl font-semibold text-white">Make orders</h1>
+    <p class="mt-1 text-sm text-slate-500">Choose from cards and use the popup button to place an order.</p>
+    {% if item_cards %}
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {% for item in item_cards %}
+        <article class="overflow-hidden rounded-xl border border-slate-800 bg-slate-950">
+            <div class="aspect-[4/3] w-full overflow-hidden bg-slate-800">
+                <img src="{{ item.card_image_url }}" alt="{{ item.name }}" class="h-full w-full object-cover" width="400" height="300" loading="lazy" />
+            </div>
+            <div class="p-4">
+                <p class="text-xs uppercase text-slate-500">{{ item.category.name }}</p>
+                <h2 class="mt-1 text-lg font-semibold text-white">{{ item.name }}</h2>
+                <p class="mt-1 text-sm text-slate-400">
+                    {{ item.quantity_on_hand }} {{ item.unit_label }} currently in stock
+                    {% if item.quantity_on_hand <= 0 %}<span class="text-amber-300"> · request still allowed</span>{% endif %}
+                </p>
+                <p class="mt-2 text-lg font-bold text-lounge-gold">{{ currency_symbol }} {{ item.unit_price|floatformat:0|intcomma }}</p>
+                <button
+                    type="button"
+                    class="mt-3 w-full rounded-lg bg-lounge-gold px-3 py-2 text-sm font-semibold text-slate-950 hover:opacity-90"
+                    data-order-btn
+                    data-item-id="{{ item.pk }}"
+                    data-item-name="{{ item.name }}"
+                    data-item-price="{{ item.unit_price }}"
+                    data-item-unit="{{ item.unit_label }}"
+                >
+                    Order now
+                </button>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="mt-4 text-sm text-slate-500">No items currently available for ordering.</p>
+    {% endif %}
+</section>
+
+<div id="order-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" aria-hidden="true">
+    <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-lg font-semibold text-white">Place order</h3>
+            <button type="button" id="order-modal-close" class="rounded border border-slate-700 px-2 py-1 text-xs text-slate-400 hover:bg-slate-800">✕</button>
+        </div>
+        <form method="post" class="mt-4 space-y-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="place_order">
+            <input type="hidden" name="item_id" id="order-item-id">
+            <div class="rounded-lg border border-slate-800 bg-slate-950/70 px-3 py-2">
+                <p id="order-item-name" class="font-medium text-white"></p>
+                <p id="order-item-price" class="text-sm text-lounge-gold"></p>
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-500">Quantity</label>
+                <input name="quantity" type="number" min="1" value="1" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" />
+            </div>
+            <div>
+                <label class="block text-xs uppercase text-slate-500">Notes (optional)</label>
+                <textarea name="notes" rows="2" maxlength="300" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white"></textarea>
+            </div>
+            <button type="submit" class="w-full rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Place order</button>
+        </form>
+    </div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById("order-modal");
+  if (!modal) return;
+  var closeBtn = document.getElementById("order-modal-close");
+  var idEl = document.getElementById("order-item-id");
+  var nameEl = document.getElementById("order-item-name");
+  var priceEl = document.getElementById("order-item-price");
+  function closeModal() { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+  function openModal(btn) {
+    idEl.value = btn.getAttribute("data-item-id") || "";
+    nameEl.textContent = btn.getAttribute("data-item-name") || "";
+    var price = btn.getAttribute("data-item-price") || "";
+    var unit = btn.getAttribute("data-item-unit") || "";
+    priceEl.textContent = "{{ currency_symbol }} " + price + " / " + unit;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+  document.querySelectorAll("[data-order-btn]").forEach(function (btn) {
+    btn.addEventListener("click", function () { openModal(btn); });
+  });
+  closeBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+})();
+</script>
+{% else %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+    <h2 class="text-lg font-semibold text-white">My orders</h2>
+    {% if orders %}
+    <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800">
+        <table class="min-w-full divide-y divide-slate-800 text-sm">
+            <thead class="bg-slate-950 text-left text-xs uppercase text-slate-500">
+                <tr>
+                    <th class="px-4 py-3">When</th>
+                    <th class="px-4 py-3">Item</th>
+                    <th class="px-4 py-3">Qty</th>
+                    <th class="px-4 py-3">Charge</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Reception note</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+                {% for order in orders %}
+                <tr>
+                    <td class="px-4 py-3 text-slate-400">{{ order.created_at }}</td>
+                    <td class="px-4 py-3 text-white">{{ order.item.name }}</td>
+                    <td class="px-4 py-3">{{ order.quantity }}</td>
+                    <td class="px-4 py-3 text-lounge-gold">{{ currency_symbol }} {{ order.total_price|floatformat:0|intcomma }}</td>
+                    <td class="px-4 py-3 text-xs uppercase">{{ order.get_status_display }}</td>
+                    <td class="px-4 py-3 text-slate-500">{{ order.receptionist_note|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="mt-4 text-sm text-slate-500">No orders yet.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}

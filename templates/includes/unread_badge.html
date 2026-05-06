@@ -1,0 +1,4 @@
+{# Renders a compact count pill when count > 0. Pass: count, label (for title/tooltip). #}
+{% if count %}
+<span class="lh-unread-badge ml-1 inline-flex h-5 min-w-[1.25rem] shrink-0 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold leading-none text-slate-950 shadow-sm ring-1 ring-amber-400/60" title="{{ label|default:'Unread' }}: {{ count }}">{% if count > 99 %}99+{% else %}{{ count }}{% endif %}</span>
+{% endif %}

@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Guest · Recommended</span>{% endblock %}
+{% block title %}Recommended · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<div class="rounded-3xl border border-slate-800 bg-gradient-to-b from-slate-900 via-slate-950 to-slate-950 px-6 py-10 shadow-2xl shadow-black/40 sm:px-10">
+    <div class="-mx-6 mb-8 overflow-hidden rounded-xl border border-slate-800/80 bg-slate-800 sm:-mx-10 sm:rounded-2xl">
+        <div class="aspect-[21/9] w-full sm:aspect-[3/1]">
+            <img src="{{ guest_banner_urls.guest_recommended_hero }}" alt="" class="h-full w-full object-cover" width="1200" height="400" loading="lazy" />
+        </div>
+    </div>
+    <div class="max-w-2xl">
+        <p class="text-xs uppercase tracking-[0.2em] text-lounge-gold">Concierge curated</p>
+        <h1 class="mt-3 text-balance text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            Experiences guests love
+        </h1>
+        <p class="mt-4 text-pretty leading-relaxed text-slate-400">
+            Hand-picked outings, tastings, and hotel-only rituals—use <strong class="font-medium text-slate-300">Reserve &amp; pay</strong>
+            on any card for the same simulated deposit flow as room booking on your dashboard (hold only; concierge confirms details).
+        </p>
+    </div>
+
+    {% if featured_recommendations %}
+    <div class="mt-12 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {% for item in featured_recommendations %}
+        <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-700/90 bg-gradient-to-br from-slate-900 via-slate-900/98 to-slate-950 shadow-xl shadow-black/40 ring-1 ring-white/5 transition duration-300 ease-out hover:-translate-y-1 hover:border-lounge-gold/40 hover:shadow-lounge-gold/10 hover:ring-lounge-gold/20">
+            <span class="pointer-events-none absolute inset-x-0 top-0 z-10 h-px bg-gradient-to-r from-transparent via-lounge-gold/80 to-transparent opacity-70"></span>
+            <div class="relative aspect-[5/3] w-full shrink-0 overflow-hidden bg-slate-800">
+                <img src="{{ item.get_card_image_url }}" alt="{{ item.title }} — experience photo" class="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.03]" width="640" height="384" loading="lazy" />
+                {% if item.accent %}
+                <span class="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-xl bg-slate-950/80 text-xl shadow-lg ring-1 ring-white/10 backdrop-blur-sm" aria-hidden="true">{{ item.accent }}</span>
+                {% endif %}
+            </div>
+            <div class="flex flex-1 flex-col p-6">
+                {% if item.tag %}
+                <p class="text-[11px] font-medium uppercase tracking-wider text-lounge-gold/90">{{ item.tag }}</p>
+                {% endif %}
+                <h2 class="mt-1 text-lg font-semibold leading-snug text-white">{{ item.title }}</h2>
+            {% if item.blurb %}
+            <p class="mt-4 flex-1 text-sm leading-relaxed text-slate-400">{{ item.blurb }}</p>
+            {% endif %}
+
+            <div class="mt-5 grid gap-2 border-t border-slate-800/80 pt-4">
+                <button type="button"
+                    class="lh-open-exp w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+                    data-exp-id="{{ item.pk }}"
+                    data-exp-title="{{ item.title|escape }}"
+                    data-exp-tag="{{ item.tag|default:''|escape }}">
+                    Reserve &amp; pay (simulated)
+                </button>
+                <p class="text-center text-[10px] leading-snug text-slate-500">
+                    Same style as dashboard room bookings—simulated gateway only.
+                </p>
+            </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="mt-10 text-center text-sm text-slate-500">Featured picks are being refreshed—check back soon.</p>
+    {% endif %}
+
+    {% if more_recommendations %}
+    <div class="mt-16 border-t border-slate-800 pt-14">
+        <div class="max-w-xl">
+            <p class="text-xs uppercase tracking-[0.2em] text-slate-500">While you’re here</p>
+            <h2 class="mt-2 text-2xl font-semibold text-white">Also worth a look</h2>
+            <p class="mt-3 text-sm text-slate-400">
+                Lightweight add-ons—reserve with one tap below.
+            </p>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {% for item in more_recommendations %}
+            <article class="group flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900/90 shadow-lg shadow-black/30 transition hover:-translate-y-0.5 hover:border-slate-600 hover:bg-slate-900">
+                <div class="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-slate-800">
+                    <img src="{{ item.get_card_image_url }}" alt="{{ item.title }} — photo" class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.02]" width="400" height="250" loading="lazy" />
+                    {% if item.accent %}
+                    <span class="absolute bottom-2 right-2 rounded-lg bg-slate-950/75 px-2 py-1 text-sm backdrop-blur-sm" aria-hidden="true">{{ item.accent }}</span>
+                    {% endif %}
+                </div>
+                <div class="flex flex-1 flex-col p-5">
+                    {% if item.tag %}
+                    <p class="text-[10px] font-semibold uppercase tracking-wide text-lounge-gold/80">{{ item.tag }}</p>
+                    {% endif %}
+                    <h3 class="mt-1 font-semibold leading-snug text-white">{{ item.title }}</h3>
+                {% if item.blurb %}
+                <p class="mt-3 flex-1 text-xs leading-relaxed text-slate-500 group-hover:text-slate-400">{{ item.blurb }}</p>
+                {% endif %}
+                <button type="button"
+                    class="lh-open-exp mt-4 w-full rounded-lg border border-lounge-gold/35 bg-lounge-gold/10 px-3 py-2 text-xs font-semibold text-lounge-gold transition hover:bg-lounge-gold/20"
+                    data-exp-id="{{ item.pk }}"
+                    data-exp-title="{{ item.title|escape }}"
+                    data-exp-tag="{{ item.tag|default:''|escape }}">
+                    Reserve
+                </button>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{# Experience reservation modal — mirrors guest dashboard booking pattern #}
+<div id="lh-exp-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm" aria-hidden="true">
+    <div id="lh-exp-modal" role="dialog" aria-modal="true" aria-labelledby="lh-exp-heading"
+        class="relative max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 shadow-2xl shadow-black/60">
+        <button type="button" id="lh-exp-close-x"
+            class="absolute right-3 top-3 z-10 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+            aria-label="Close">&times;</button>
+        <div class="border-b border-slate-800 p-6 pr-12">
+            <p id="lh-exp-heading" class="text-lg font-semibold text-white">Reserve experience</p>
+            <p class="mt-1 text-sm text-lounge-gold/90"><span id="lh-exp-tag-line"></span></p>
+            <p class="mt-2 text-base font-medium text-white" id="lh-exp-title-line"></p>
+        </div>
+        <form method="post" class="space-y-4 p-6" id="lh-exp-form" data-lh-validate>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reserve_experience">
+            <input type="hidden" name="item" id="lh-exp-item">
+
+            <div>
+                <label class="block text-xs text-slate-400" for="lh-exp-date">Preferred date</label>
+                <input required type="date" name="preferred_date" id="lh-exp-date"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold" />
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400" for="lh-exp-party">Party size</label>
+                <input required type="number" name="party_size" id="lh-exp-party" min="1" max="14" value="2"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold" />
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400" for="lh-exp-notes">Notes for concierge</label>
+                <textarea name="notes" id="lh-exp-notes" rows="2"
+                    placeholder="Dietary, accessibility, timing…"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold"></textarea>
+            </div>
+            <div>
+                <label class="block text-xs text-slate-400">Simulated payment method</label>
+                <select name="method"
+                    class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold">
+                    <option value="card">Card</option>
+                    <option value="mobile_money">Mobile money</option>
+                    <option value="cash">Cash</option>
+                </select>
+            </div>
+            <div class="rounded-xl border border-slate-800 bg-slate-950 px-4 py-3">
+                <p class="text-xs uppercase tracking-wide text-slate-500">Simulated deposit (hold)</p>
+                <p class="mt-1 text-xl font-bold text-lounge-gold" id="lh-exp-deposit-out">—</p>
+                <p class="mt-1 text-[10px] text-slate-500">Based on party size (USh 180,000 base + USh 65,000 per additional guest). No real charges.</p>
+            </div>
+            <button type="submit"
+                class="w-full rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400">
+                Pay deposit &amp; submit request
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+(function () {
+    var DEPOSIT_BASE = 180000;
+    var DEPOSIT_EACH = 65000;
+
+    function isoToday() {
+        var d = new Date();
+        var m = ('0' + (d.getMonth() + 1)).slice(-2);
+        var day = ('0' + d.getDate()).slice(-2);
+        return d.getFullYear() + '-' + m + '-' + day;
+    }
+
+    function depositForParty(n) {
+        var p = Math.max(1, parseInt(n, 10) || 1);
+        if (p > 14) p = 14;
+        return DEPOSIT_BASE + DEPOSIT_EACH * Math.max(0, p - 1);
+    }
+
+    var overlay = document.getElementById('lh-exp-overlay');
+    var form = document.getElementById('lh-exp-form');
+    var inpItem = document.getElementById('lh-exp-item');
+    var inpDate = document.getElementById('lh-exp-date');
+    var inpParty = document.getElementById('lh-exp-party');
+    var outDeposit = document.getElementById('lh-exp-deposit-out');
+    var titleLine = document.getElementById('lh-exp-title-line');
+    var tagLine = document.getElementById('lh-exp-tag-line');
+
+    function updateDepositDisplay() {
+        if (!outDeposit || !inpParty) return;
+        var v = inpParty.value;
+        var amt = depositForParty(v);
+        var sym = window.LH_CURRENCY_SYMBOL || 'USh';
+        outDeposit.textContent = sym + ' ' + Math.round(amt).toLocaleString();
+    }
+
+    function openModal() {
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+        overlay.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+        if (inpDate) {
+            inpDate.min = isoToday();
+            inpDate.focus();
+        }
+        updateDepositDisplay();
+    }
+
+    function closeModal() {
+        if (!overlay) return;
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        overlay.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('overflow-hidden');
+    }
+
+    document.querySelectorAll('.lh-open-exp').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var id = btn.getAttribute('data-exp-id');
+            var t = btn.getAttribute('data-exp-title') || '';
+            var tag = btn.getAttribute('data-exp-tag') || '';
+            if (form) form.reset();
+            if (inpItem) inpItem.value = id;
+            var act = form && form.querySelector('[name=action]');
+            if (act) act.value = 'reserve_experience';
+            if (titleLine) titleLine.textContent = t;
+            if (tagLine) tagLine.textContent = tag || 'LOUNGE experience';
+            if (inpParty) inpParty.value = '2';
+            openModal();
+            updateDepositDisplay();
+        });
+    });
+
+    if (inpParty) inpParty.addEventListener('input', updateDepositDisplay);
+
+    var closeBtn = document.getElementById('lh-exp-close-x');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (overlay) overlay.addEventListener('click', function (e) {
+        if (e.target === overlay) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && overlay && !overlay.classList.contains('hidden')) closeModal();
+    });
+    var modalPanel = document.getElementById('lh-exp-modal');
+    if (modalPanel) modalPanel.addEventListener('click', function (e) { e.stopPropagation(); });
+})();
+</script>
+{% endblock %}

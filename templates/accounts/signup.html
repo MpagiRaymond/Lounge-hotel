@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create guest account · LOUNGE HOTEL{% endblock %}
+
+{% block extra_footer %}
+<script type="module" src="{% static 'js/forms_validate.js' %}"></script>
+{% endblock %}
+
+{% block public_content %}
+<div class="mx-auto max-w-md rounded-2xl border border-slate-800 bg-slate-900 p-8 shadow-xl shadow-black/30">
+    <h1 class="text-2xl font-bold text-white">Guest registration</h1>
+    <p class="mt-2 text-sm text-slate-400">Staff accounts are provisioned internally; guests enroll here.</p>
+    <form method="post" class="mt-6 space-y-3" data-lh-validate novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+        <div class="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {{ form.as_p }}
+        <button type="submit" class="mt-2 w-full rounded-xl bg-lounge-gold py-3 text-sm font-semibold text-slate-950 hover:opacity-90">
+            Register
+        </button>
+    </form>
+    <p class="mt-6 text-center text-sm text-slate-500">
+        Already registered? <a href="{% url 'accounts:login' %}" class="text-lounge-gold hover:underline">Sign in</a>
+    </p>
+</div>
+<style>
+form p { margin-bottom: 0.5rem; }
+form p label { display: block; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; margin-bottom: 0.25rem; }
+</style>
+{% endblock %}

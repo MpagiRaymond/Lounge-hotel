@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Supplies</span>{% endblock %}
+{% block title %}Inventory · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="inventory" %}
+<section class="mb-6 rounded-2xl border border-slate-800 bg-slate-900/80 p-2">
+    <nav class="flex flex-wrap gap-1 text-sm" aria-label="Inventory controls">
+        <a href="{% url 'hotel:manager_inventory' %}?tab=prices" class="rounded-lg px-3 py-2 font-medium {% if inventory_tab == 'prices' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Prices</a>
+        <a href="{% url 'hotel:manager_inventory' %}?tab=menu" class="rounded-lg px-3 py-2 font-medium {% if inventory_tab == 'menu' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Menu</a>
+        <a href="{% url 'hotel:manager_inventory' %}?tab=time_schedule" class="rounded-lg px-3 py-2 font-medium {% if inventory_tab == 'time_schedule' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Time schedule</a>
+    </nav>
+</section>
+
+{% if inventory_tab == 'prices' %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:justify-between">
+        <div>
+            <p class="text-xs uppercase tracking-wider text-lounge-gold">Pricing control</p>
+            <h1 class="mt-2 text-2xl font-semibold text-white">Prices</h1>
+            <p class="mt-2 max-w-2xl text-sm text-slate-400">
+                Change prices basing on each item under Beverages, Food, and Cleaning products.
+            </p>
+        </div>
+    </div>
+    <div class="mt-8 space-y-4">
+        <div class="mb-3 flex flex-wrap gap-2">
+            {% for c in pricing_categories %}
+            <a href="{% url 'hotel:manager_inventory' %}?tab=prices&category={{ c.pk }}" class="rounded-lg px-3 py-1.5 text-xs font-medium {% if active_inventory_category and active_inventory_category.pk == c.pk %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}border border-slate-700 text-slate-400 hover:bg-slate-800{% endif %}">{{ c.name }}</a>
+            {% endfor %}
+        </div>
+        <div class="grid gap-4 lg:grid-cols-3">
+            <form method="post" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+                {% csrf_token %}
+                <input type="hidden" name="formset" value="category_add">
+                <label class="block text-xs uppercase tracking-wide text-slate-500">Add category</label>
+                <input name="category_name" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" placeholder="e.g. Snacks">
+                <label class="mt-1 inline-flex items-center gap-2 text-xs text-slate-300">
+                    <input type="checkbox" name="show_on_guest_menu" checked class="rounded border-slate-600 bg-slate-950 text-lounge-gold focus:ring-lounge-gold/40">
+                    Show this category on guest order menu
+                </label>
+                <button type="submit" class="rounded-lg bg-lounge-gold px-3 py-1.5 text-xs font-semibold text-slate-950">Add</button>
+            </form>
+            {% if active_inventory_category %}
+            <form method="post" class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+                {% csrf_token %}
+                <input type="hidden" name="formset" value="category_edit">
+                <input type="hidden" name="category_id" value="{{ active_inventory_category.pk }}">
+                <label class="block text-xs uppercase tracking-wide text-slate-500">Edit category</label>
+                <input name="category_name" value="{{ active_inventory_category.name }}" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                <label class="mt-1 inline-flex items-center gap-2 text-xs text-slate-300">
+                    <input type="checkbox" name="show_on_guest_menu" {% if active_inventory_category.show_on_guest_menu %}checked{% endif %} class="rounded border-slate-600 bg-slate-950 text-lounge-gold focus:ring-lounge-gold/40">
+                    Show this category on guest order menu
+                </label>
+                <button type="submit" class="rounded-lg border border-slate-500 px-3 py-1.5 text-xs text-slate-200 hover:bg-slate-800">Save</button>
+            </form>
+            <div class="space-y-2 rounded-xl border border-slate-800 bg-slate-950/50 p-4">
+                <form method="post" class="space-y-2">
+                    {% csrf_token %}
+                    <input type="hidden" name="formset" value="item_add">
+                    <label class="block text-xs uppercase tracking-wide text-slate-500">Add item to {{ active_inventory_category.name }}</label>
+                    <input name="item_name" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" placeholder="Item name">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input name="unit_price" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" placeholder="Price">
+                        <input name="unit_label" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" placeholder="Unit">
+                    </div>
+                    <input name="card_image_url" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" placeholder="Image URL for guest card (optional)">
+                    <label class="inline-flex items-center gap-2 text-xs text-slate-300">
+                        <input type="checkbox" name="show_on_guest_menu" checked class="rounded border-slate-600 bg-slate-950 text-lounge-gold focus:ring-lounge-gold/40">
+                        Show this item on guest order menu
+                    </label>
+                    <button type="submit" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950">Add item</button>
+                </form>
+                <form method="post" onsubmit="return confirm('Delete this category and all items in it?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="formset" value="category_delete">
+                    <input type="hidden" name="category_id" value="{{ active_inventory_category.pk }}">
+                    <button type="submit" class="rounded-lg border border-rose-800 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-950/40">Delete category</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="min-w-[840px] w-full divide-y divide-slate-800 text-sm">
+                <thead class="bg-slate-950 text-left text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-3 py-3">Item</th>
+                        <th class="px-3 py-3">Price / item</th>
+                        <th class="px-3 py-3">Unit</th>
+                        <th class="px-3 py-3">Qty</th>
+                        <th class="px-3 py-3">Guest menu</th>
+                        <th class="px-3 py-3 text-center">Edit</th>
+                        <th class="px-3 py-3 text-center">Delete item</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    {% for row in menu_items %}
+                    {% if not active_inventory_category or row.category_id == active_inventory_category.pk %}
+                    <tr>
+                        <td class="px-3 py-2 text-white">{{ row.name }}</td>
+                        <td class="px-3 py-2 w-40 text-lounge-gold">{{ currency_symbol }} {{ row.unit_price }}</td>
+                        <td class="px-3 py-2 text-slate-400">{{ row.unit_label }}</td>
+                        <td class="px-3 py-2 text-slate-400">{{ row.quantity_on_hand }}</td>
+                        <td class="px-3 py-2">
+                            {% if row.show_on_guest_menu and row.category.show_on_guest_menu %}
+                            <span class="inline-flex items-center rounded-full border border-emerald-600/40 bg-emerald-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-emerald-300">Visible</span>
+                            {% elif not row.category.show_on_guest_menu %}
+                            <span class="inline-flex items-center rounded-full border border-amber-600/40 bg-amber-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-amber-300">Hidden by category</span>
+                            {% else %}
+                            <span class="inline-flex items-center rounded-full border border-slate-600/40 bg-slate-700/20 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-300">Hidden</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-3 py-2 text-center">
+                            <button
+                                type="button"
+                                class="rounded-lg border border-slate-600 px-2 py-1 text-xs text-slate-200 hover:bg-slate-800"
+                                data-edit-item-btn
+                                data-item-id="{{ row.pk }}"
+                                data-item-name="{{ row.name }}"
+                                data-item-price="{{ row.unit_price }}"
+                                data-item-unit="{{ row.unit_label }}"
+                                data-item-category="{{ row.category.name }}"
+                                data-item-image="{{ row.card_image_url }}"
+                                data-item-show-on-guest-menu="{% if row.show_on_guest_menu %}1{% else %}0{% endif %}"
+                            >
+                                Edit
+                            </button>
+                        </td>
+                        <td class="px-3 py-2 text-center">
+                            <form method="post" onsubmit="return confirm('Delete this item?');" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="formset" value="item_delete">
+                                <input type="hidden" name="item_id" value="{{ row.pk }}">
+                                <button type="submit" class="rounded-lg border border-rose-800 px-2 py-1 text-xs text-rose-300 hover:bg-rose-950/40">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="price-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4" aria-hidden="true">
+        <div class="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-6">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-lg font-semibold text-white">Edit item</h3>
+                <button type="button" id="price-edit-close" class="rounded border border-slate-700 px-2 py-1 text-xs text-slate-400 hover:bg-slate-800">✕</button>
+            </div>
+            <form method="post" class="mt-4 space-y-3">
+                {% csrf_token %}
+                <input type="hidden" name="formset" value="item_update">
+                <input type="hidden" name="item_id" id="price-edit-item-id">
+                <div>
+                    <label class="block text-xs uppercase text-slate-500">Category</label>
+                    <input id="price-edit-category" disabled class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-300">
+                </div>
+                <div>
+                    <label class="block text-xs uppercase text-slate-500">Item name</label>
+                    <input name="item_name" id="price-edit-item-name" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs uppercase text-slate-500">Price</label>
+                        <input name="unit_price" id="price-edit-item-price" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs uppercase text-slate-500">Unit</label>
+                        <input name="unit_label" id="price-edit-item-unit" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs uppercase text-slate-500">Image URL</label>
+                    <input name="card_image_url" id="price-edit-item-image" class="mt-1 w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white" placeholder="https://...">
+                </div>
+                <label class="inline-flex items-center gap-2 text-xs text-slate-300">
+                    <input type="checkbox" name="show_on_guest_menu" id="price-edit-item-show-on-guest-menu" class="rounded border-slate-600 bg-slate-950 text-lounge-gold focus:ring-lounge-gold/40">
+                    Show this item on guest order menu
+                </label>
+                <button type="submit" class="w-full rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Save item</button>
+            </form>
+        </div>
+    </div>
+    <script>
+    (function () {
+      var modal = document.getElementById("price-edit-modal");
+      if (!modal) return;
+      var closeBtn = document.getElementById("price-edit-close");
+      var idEl = document.getElementById("price-edit-item-id");
+      var nameEl = document.getElementById("price-edit-item-name");
+      var priceEl = document.getElementById("price-edit-item-price");
+      var unitEl = document.getElementById("price-edit-item-unit");
+      var imageEl = document.getElementById("price-edit-item-image");
+      var showOnGuestMenuEl = document.getElementById("price-edit-item-show-on-guest-menu");
+      var categoryEl = document.getElementById("price-edit-category");
+      function closeModal() { modal.classList.add("hidden"); modal.classList.remove("flex"); }
+      function openModal(btn) {
+        idEl.value = btn.getAttribute("data-item-id") || "";
+        nameEl.value = btn.getAttribute("data-item-name") || "";
+        priceEl.value = btn.getAttribute("data-item-price") || "";
+        unitEl.value = btn.getAttribute("data-item-unit") || "";
+        imageEl.value = btn.getAttribute("data-item-image") || "";
+        showOnGuestMenuEl.checked = (btn.getAttribute("data-item-show-on-guest-menu") || "0") === "1";
+        categoryEl.value = btn.getAttribute("data-item-category") || "";
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      }
+      document.querySelectorAll("[data-edit-item-btn]").forEach(function (btn) {
+        btn.addEventListener("click", function () { openModal(btn); });
+      });
+      closeBtn.addEventListener("click", closeModal);
+      modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+    })();
+    </script>
+</section>
+{% elif inventory_tab == 'menu' %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <p class="text-xs uppercase tracking-wider text-lounge-gold">Read-only view</p>
+    <h1 class="mt-2 text-2xl font-semibold text-white">Menu</h1>
+    <p class="mt-2 max-w-2xl text-sm text-slate-400">View prices basing on each item and category.</p>
+    <div class="mt-4 mb-3 flex flex-wrap gap-2">
+        {% for c in pricing_categories %}
+        <a href="{% url 'hotel:manager_inventory' %}?tab=menu&category={{ c.pk }}" class="rounded-lg px-3 py-1.5 text-xs font-medium {% if active_inventory_category and active_inventory_category.pk == c.pk %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}border border-slate-700 text-slate-400 hover:bg-slate-800{% endif %}">{{ c.name }}</a>
+        {% endfor %}
+    </div>
+    <div class="rounded-xl border border-slate-800 bg-slate-950/40 p-4">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-lounge-gold">{% if active_inventory_category %}{{ active_inventory_category.name }}{% else %}All categories{% endif %}</h2>
+        <div class="mt-3 overflow-x-auto rounded-xl border border-slate-800">
+            <table class="min-w-[760px] w-full divide-y divide-slate-800 text-sm">
+                <thead class="bg-slate-950 text-left text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-3 py-3">Item</th>
+                        <th class="px-3 py-3">Price</th>
+                        <th class="px-3 py-3">Available qty</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    {% for row in menu_items %}
+                    {% if not active_inventory_category or row.category_id == active_inventory_category.pk %}
+                    <tr>
+                        <td class="px-3 py-2 text-white">{{ row.name }}</td>
+                        <td class="px-3 py-2 text-lounge-gold">{{ currency_symbol }} {{ row.unit_price }}</td>
+                        <td class="px-3 py-2 text-slate-400">{{ row.quantity_on_hand }} {{ row.unit_label }}</td>
+                    </tr>
+                    {% endif %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% else %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <div>
+        <p class="text-xs uppercase tracking-wider text-lounge-gold">Service timing</p>
+        <h1 class="mt-2 text-2xl font-semibold text-white">Time schedule</h1>
+        <p class="mt-2 max-w-2xl text-sm text-slate-400">
+            Change time when breakfast, lunch, and dinner is served.
+        </p>
+    </div>
+    <form method="post" class="mt-8 space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="formset" value="meals">
+        {{ meal_formset.management_form }}
+        <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="min-w-[900px] w-full divide-y divide-slate-800 text-sm">
+                <thead class="bg-slate-950 text-left text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-3 py-3">Day</th>
+                        <th class="px-3 py-3">Meal slot</th>
+                        <th class="px-3 py-3">Start</th>
+                        <th class="px-3 py-3">End</th>
+                        <th class="px-3 py-3">Active</th>
+                        <th class="px-3 py-3 text-center">Remove</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    {% for form in meal_formset %}
+                    <tr class="align-top">
+                        {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+                        <td class="px-3 py-2">{{ form.day_of_week }}</td>
+                        <td class="px-3 py-2">{{ form.meal_type }}</td>
+                        <td class="px-3 py-2">{{ form.start_time }}</td>
+                        <td class="px-3 py-2">{{ form.end_time }}</td>
+                        <td class="px-3 py-2">{{ form.active }}</td>
+                        <td class="px-3 py-2 text-center">
+                            {% if form.instance.pk %}{{ form.DELETE }}{% else %}<span class="text-slate-600">—</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <button type="submit" class="rounded-xl bg-lounge-gold px-5 py-2.5 text-sm font-semibold text-slate-950 hover:opacity-90">
+            Save meal schedule
+        </button>
+    </form>
+</section>
+{% endif %}
+{% endblock %}

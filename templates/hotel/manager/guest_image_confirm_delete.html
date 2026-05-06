@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Delete guest image</span>{% endblock %}
+{% block title %}Delete guest image · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="guest_images" %}
+<section class="mx-auto max-w-lg rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <h1 class="text-xl font-semibold text-white">Delete this image?</h1>
+    <p class="mt-3 text-sm text-slate-400">
+        <strong class="text-white">{{ object.title }}</strong>
+        — {{ object.placement_summary }}. Guest pages will fall back to defaults or URL fields after deletion.
+    </p>
+    <form method="post" class="mt-6 flex flex-wrap gap-3">
+        {% csrf_token %}
+        <button type="submit" class="rounded-xl bg-rose-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-rose-500">Delete permanently</button>
+        <a href="{% url 'hotel:manager_guest_images' %}" class="rounded-xl border border-slate-600 px-5 py-2.5 text-sm text-slate-300 hover:bg-slate-800">Cancel</a>
+    </form>
+</section>
+{% endblock %}

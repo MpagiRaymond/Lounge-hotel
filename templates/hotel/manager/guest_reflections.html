@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Guest reflections</span>{% endblock %}
+{% block title %}Recent guest reflections · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <form method="post">
+        {% csrf_token %}
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-4">
+            <div class="max-w-2xl">
+                <p class="text-xs uppercase tracking-wider text-lounge-gold">Sentiment radar</p>
+                <h1 class="mt-2 text-2xl font-semibold text-white">Recent guest reflections</h1>
+                <p class="mt-3 text-sm text-slate-400">
+                    Showing the latest {{ sentiment_rows|length }} comment(s). For the full moderated table and richer AI topics, open
+                    <a href="{% url 'hotel:manager_feedback_audit' %}" class="text-lounge-gold hover:underline">Feedback audit</a>.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <a class="rounded-xl border border-slate-600 bg-slate-950 px-4 py-2 text-sm font-medium text-slate-200 hover:border-lounge-gold/50 hover:text-white"
+                    href="{% url 'hotel:manager_export_guest_comments_xlsx' %}">Export Excel</a>
+                <button type="submit" name="action" value="delete_comments_selected"
+                    class="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2 text-sm font-medium text-rose-200 hover:bg-rose-500/20">
+                    Delete selected
+                </button>
+                <button type="submit" name="action" value="delete_all_comments"
+                    class="rounded-xl border border-rose-600/50 bg-slate-950 px-4 py-2 text-sm font-medium text-rose-300 hover:bg-rose-950/60"
+                    onclick="return confirm('Delete ALL guest comments (including entries not visible on this page)?');">
+                    Delete all
+                </button>
+            </div>
+        </div>
+
+        {% if sentiment_rows %}
+        <div class="mt-8 overflow-x-auto rounded-xl border border-slate-800">
+            <table class="min-w-full divide-y divide-slate-800 text-sm">
+                <thead class="bg-slate-950 text-left text-xs uppercase text-slate-500">
+                    <tr>
+                        <th class="px-3 py-3 w-10"></th>
+                        <th class="px-4 py-3">Guest</th>
+                        <th class="px-4 py-3">When</th>
+                        <th class="px-4 py-3">Sentiment</th>
+                        <th class="px-4 py-3">Body</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800">
+                    {% for comment in sentiment_rows %}
+                    <tr>
+                        <td class="px-3 py-3 align-top">
+                            <input type="checkbox" name="comment_ids" value="{{ comment.id }}" class="rounded border-slate-600 bg-slate-950 accent-lounge-gold" />
+                        </td>
+                        <td class="px-4 py-3 align-top text-white">{{ comment.guest.username }}</td>
+                        <td class="px-4 py-3 align-top whitespace-nowrap text-slate-500">{{ comment.created_at }}</td>
+                        <td class="px-4 py-3 align-top text-lounge-gold/90">
+                            {% if comment.ai_sentiment %}{{ comment.get_ai_sentiment_display }}{% else %}AI pending{% endif %}
+                        </td>
+                        <td class="px-4 py-3 align-top leading-relaxed text-slate-300">{{ comment.body|truncatechars:400 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="mt-8 text-sm text-slate-500">Awaiting reflections.</p>
+        {% endif %}
+    </form>
+</section>
+{% endblock %}

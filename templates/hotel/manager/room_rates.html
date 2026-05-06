@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Room rates</span>{% endblock %}
+{% block title %}Room rates · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="room_rates" %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <p class="text-xs uppercase tracking-wider text-lounge-gold">Pricing</p>
+    <h1 class="mt-2 text-2xl font-semibold text-white">Room nightly rates</h1>
+    <p class="mt-3 max-w-2xl text-sm text-slate-400">
+        Adjust each room’s category and rate, or set one rate for every room in a category (for example after a seasonal change). Amounts are in {{ currency_code }} ({{ currency_symbol }}).
+    </p>
+
+    <div class="mt-8 rounded-xl border border-slate-800 bg-slate-950/60 p-5">
+        <h2 class="text-sm font-semibold text-white">Apply one rate to a whole category</h2>
+        <p class="mt-1 text-xs text-slate-500">Overwrites the nightly rate for every room currently in that category.</p>
+        <form method="post" class="mt-4 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="bulk_category_price">
+            <div class="min-w-[12rem] flex-1">
+                <label for="{{ bulk_form.category.id_for_label }}" class="mb-1 block text-xs font-medium text-slate-400">Category</label>
+                {{ bulk_form.category }}
+                {% if bulk_form.category.errors %}<p class="mt-1 text-xs text-rose-400">{{ bulk_form.category.errors.0 }}</p>{% endif %}
+            </div>
+            <div class="w-full min-w-[10rem] sm:w-44">
+                <label for="{{ bulk_form.price_per_night.id_for_label }}" class="mb-1 block text-xs font-medium text-slate-400">Nightly rate ({{ currency_symbol }})</label>
+                {{ bulk_form.price_per_night }}
+                {% if bulk_form.price_per_night.errors %}<p class="mt-1 text-xs text-rose-400">{{ bulk_form.price_per_night.errors.0 }}</p>{% endif %}
+            </div>
+            <button type="submit" class="rounded-xl bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">
+                Apply to category
+            </button>
+        </form>
+    </div>
+
+    <form method="post" class="mt-10">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_individual_rates">
+        {{ formset.management_form }}
+        <h2 class="text-sm font-semibold text-white">Per-room rates</h2>
+        <p class="mt-1 text-xs text-slate-500">Change category to move a room into another pricing group, then save.</p>
+
+        {% if formset.non_form_errors %}
+        <p class="mt-3 text-sm text-rose-400">{{ formset.non_form_errors.0 }}</p>
+        {% endif %}
+
+        <div class="mt-4 overflow-x-auto rounded-xl border border-slate-800">
+            <table class="min-w-full divide-y divide-slate-800 text-sm">
+                <thead class="bg-slate-950/80 text-left text-xs uppercase tracking-wide text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3">Room</th>
+                        <th class="px-4 py-3">Title</th>
+                        <th class="px-4 py-3">Category</th>
+                        <th class="px-4 py-3">Nightly ({{ currency_symbol }})</th>
+                        <th class="min-w-[12rem] px-4 py-3">Guest card image URL</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800 text-slate-200">
+                    {% for f in formset.forms %}
+                    <tr class="bg-slate-900/40 hover:bg-slate-900/80">
+                        <td class="px-4 py-3 font-medium text-white">
+                            {% if f.instance.pk %}{{ f.instance.room_number }}{% else %}—{% endif %}
+                            {% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}
+                        </td>
+                        <td class="px-4 py-3 text-slate-400">{% if f.instance.pk %}{{ f.instance.title }}{% endif %}</td>
+                        <td class="px-4 py-3 min-w-[10rem]">{{ f.category }}</td>
+                        <td class="px-4 py-3 min-w-[8rem]">{{ f.price_per_night }}</td>
+                        <td class="px-4 py-3 min-w-[12rem]">{{ f.card_image_url }}</td>
+                    </tr>
+                    {% if f.errors %}
+                    <tr>
+                        <td colspan="5" class="px-4 pb-3 text-xs text-rose-400">{{ f.errors }}</td>
+                    </tr>
+                    {% endif %}
+                    {% empty %}
+                    <tr><td colspan="5" class="px-4 py-6 text-slate-500">No rooms configured.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-4 flex flex-wrap justify-end gap-2">
+            <a href="{% url 'hotel:manager_dashboard' %}" class="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">Back to dashboard</a>
+            <button type="submit" class="rounded-xl bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Save room rows</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

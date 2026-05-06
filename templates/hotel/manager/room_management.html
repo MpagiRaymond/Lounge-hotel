@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Room management</span>{% endblock %}
+{% block title %}Room management · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="room_management" %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 sm:p-8">
+    <header class="mb-6 border-b border-slate-800 pb-4">
+        <h1 class="text-xl font-semibold text-white">Housekeeping room board</h1>
+        <p class="mt-2 max-w-3xl text-sm text-slate-400">
+            Live status from housekeepers (cleaning, maintenance, issue, or ready). When they change a card, you and reception receive a <span class="text-slate-300">staff message</span> so nothing is missed.
+        </p>
+    </header>
+    {% include "hotel/includes/room_board_readonly_cards.html" %}
+</section>
+{% endblock %}

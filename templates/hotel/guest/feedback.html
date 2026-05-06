@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Guest · Comments</span>{% endblock %}
+{% block title %}Guest comments · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<div class="grid gap-8 xl:grid-cols-2">
+    <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+        <div class="aspect-[3/1] w-full overflow-hidden bg-slate-800">
+            <img src="{{ guest_banner_urls.guest_feedback_form_banner }}" alt="" class="h-full w-full object-cover" width="600" height="200" loading="lazy" />
+        </div>
+        <div class="p-8">
+        <h1 class="text-xl font-semibold text-white">Share feedback</h1>
+        <p class="mt-2 text-sm text-slate-400">Anthropic classifies tone and surfaces themes for leadership.</p>
+        <form method="post" class="mt-6 space-y-5" data-lh-validate>
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="rounded-xl bg-lounge-gold px-6 py-3 text-sm font-semibold text-slate-950 hover:opacity-90">
+                Submit reflection
+            </button>
+        </form>
+        </div>
+    </section>
+    <section class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+        <div class="aspect-[3/1] w-full overflow-hidden bg-slate-800">
+            <img src="{{ guest_banner_urls.guest_feedback_recent_banner }}" alt="" class="h-full w-full object-cover" width="600" height="200" loading="lazy" />
+        </div>
+        <div class="p-8">
+        <h2 class="text-xl font-semibold text-white">Recent</h2>
+        {% if recent %}
+        <ul class="mt-6 space-y-4">
+            {% for row in recent %}
+            <li class="flex gap-4 rounded-xl border border-slate-800 bg-slate-950 p-4">
+                <img src="{% cycle 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=240&h=180&fit=crop&q=80' 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=240&h=180&fit=crop&q=80' 'https://images.unsplash.com/photo-1590490360182-c33de0a35b64?w=240&h=180&fit=crop&q=80' 'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=240&h=180&fit=crop&q=80' %}" alt="" class="h-16 w-24 shrink-0 rounded-lg object-cover ring-1 ring-slate-700/80" width="96" height="64" loading="lazy" />
+                <div class="min-w-0 flex-1">
+                <p class="text-sm text-slate-300">{{ row.body|truncatechars:220 }}</p>
+                <div class="mt-2 flex flex-wrap gap-2 text-xs text-slate-500">
+                    {% if row.ai_sentiment %}
+                    <span class="rounded-full bg-slate-800 px-2 py-0.5 text-lounge-gold">{{ row.get_ai_sentiment_display }}</span>
+                    {% else %}
+                    <span class="rounded-full bg-slate-800 px-2 py-0.5">Awaiting AI</span>
+                    {% endif %}
+                    {% if row.ai_topics %}
+                    <span>{{ row.ai_topics|join:", " }}</span>
+                    {% endif %}
+                </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mt-8 text-sm text-slate-500">No reflections yet.</p>
+        {% endif %}
+        </div>
+    </section>
+</div>
+<style>form p { margin-bottom: 0.75rem; } form label { display:block; font-size:0.7rem; text-transform:uppercase; color:#94a3b8; margin-bottom:0.25rem;}</style>
+{% endblock %}

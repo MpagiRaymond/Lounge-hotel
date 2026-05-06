@@ -1,0 +1,658 @@
+:root {
+    color-scheme: dark;
+    --bg: #0b0f14;
+    --panel: #121822;
+    --panel-alt: #1b2433;
+    --border: #243044;
+    --text: #f4f5f7;
+    --muted: #9aa4b5;
+    --gold: #d4b15d;
+    --gold-deep: #9b7225;
+    --accent: #5cc8ff;
+    --danger: #f97066;
+    --success: #5ad8a6;
+    --warning: #f5c15d;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body.lh-body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at top, #152033, #05070b 70%);
+    color: var(--text);
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+.lh-shell {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+}
+
+.lh-sidebar {
+    background: linear-gradient(180deg, #101623, #0b1018);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 32px 24px;
+    gap: 24px;
+}
+
+.lh-brand {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.lh-brand__mark {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.lh-brand small {
+    display: block;
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.lh-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.lh-nav a {
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+}
+
+.lh-nav a:hover {
+    border-color: var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    text-decoration: none;
+}
+
+.lh-sidebar__footer {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--muted);
+}
+
+.lh-link-button {
+    background: none;
+    border: none;
+    color: var(--accent);
+    padding: 0;
+    cursor: pointer;
+    font-size: 0.95rem;
+    text-align: left;
+}
+
+.lh-main-area {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+
+.lh-topbar {
+    border-bottom: 1px solid var(--border);
+    padding: 16px 32px;
+    background: rgba(5, 7, 11, 0.65);
+    backdrop-filter: blur(14px);
+}
+
+.lh-main {
+    padding: 24px 32px 48px;
+    flex: 1;
+}
+
+.lh-public-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(5, 7, 11, 0.9);
+}
+
+.lh-public-brand {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.lh-public-nav {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+}
+
+.lh-public-nav .cta {
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 8px 16px;
+    border-radius: 999px;
+}
+
+.lh-public-main {
+    padding: 48px;
+}
+
+.lh-public-alerts {
+    padding: 0 48px;
+}
+
+.lh-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+}
+
+.lh-card--highlight {
+    background: linear-gradient(165deg, #141c2d, #0f141f);
+}
+
+.lh-grid {
+    display: grid;
+    gap: 24px;
+}
+
+.lh-grid.two {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+.lh-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lh-hero {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 32px;
+    align-items: start;
+}
+
+.lh-hero__panel {
+    background: var(--panel);
+    padding: 32px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+}
+
+.lh-hero__panel ul {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+.lead {
+    font-size: 1.08rem;
+    color: var(--muted);
+}
+
+.eyebrow {
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    font-size: 0.74rem;
+    color: var(--gold);
+}
+
+.lh-hero__actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    border-radius: 12px;
+    border: 1px solid transparent;
+    padding: 10px 18px;
+    font-weight: 600;
+    cursor: pointer;
+    color: inherit;
+    background: transparent;
+}
+
+.btn.small {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.btn.primary {
+    background: linear-gradient(120deg, var(--gold), var(--gold-deep));
+    border-color: transparent;
+    color: #07090d;
+}
+
+.btn.ghost {
+    border-color: var(--border);
+    color: var(--text);
+}
+
+.btn.full {
+    width: 100%;
+    justify-content: center;
+    display: inline-flex;
+}
+
+.lh-auth-card {
+    max-width: 420px;
+    margin: 0 auto;
+}
+
+.lh-form label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+}
+
+.lh-input,
+.lh-select,
+.lh-textarea {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.02);
+    color: var(--text);
+    padding: 10px 12px;
+    margin-bottom: 16px;
+}
+
+.lh-table-shell {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: auto;
+}
+
+.lh-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.93rem;
+}
+
+.lh-table th,
+.lh-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+}
+
+.lh-table tr.is-hot {
+    background: rgba(249, 112, 102, 0.12);
+}
+
+.pill {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+}
+
+.pill.warn {
+    border-color: var(--warning);
+    color: var(--warning);
+}
+
+.pill.muted {
+    color: var(--muted);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.small {
+    font-size: 0.85rem;
+}
+
+.lh-form__errors {
+    color: var(--danger);
+    font-size: 0.88rem;
+    margin-bottom: 12px;
+}
+
+.lh-form__errors ul {
+    margin: 0;
+    padding-left: 1.1rem;
+}
+
+.lh-mini-bookings {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.lh-mini-bookings ul {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lh-booking-section {
+    margin-top: 8px;
+}
+
+.lh-section-head {
+    margin-bottom: 22px;
+}
+
+.lh-room-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.lh-room-card {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 200px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+}
+
+.lh-room-card__badge {
+    display: inline-flex;
+    align-self: flex-start;
+    font-size: 0.74rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 177, 93, 0.55);
+    color: var(--gold);
+}
+
+.lh-room-card__title {
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.lh-room-card__price {
+    margin: auto 0 0;
+    padding-top: 6px;
+}
+
+.lh-price-amount {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--gold);
+}
+
+.lh-price-unit {
+    margin-left: 6px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.lh-room-card__desc {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.45;
+    flex-grow: 1;
+}
+
+.lh-booking-panel {
+    border-top: 1px solid var(--border);
+    padding-top: 20px;
+}
+
+.lh-booking-panel h3 {
+    margin-top: 0;
+}
+
+.lh-form-row.trio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+.lh-form-row.trio label .lh-input,
+.lh-form-row.trio label .lh-select {
+    margin-bottom: 8px;
+}
+
+.lh-flash {
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+}
+
+.lh-flash-stack {
+    margin-top: 12px;
+}
+
+.lh-flash--success {
+    border: 1px solid rgba(90, 216, 166, 0.4);
+    background: rgba(90, 216, 166, 0.12);
+}
+
+.lh-flash--error {
+    border: 1px solid rgba(249, 112, 102, 0.4);
+    background: rgba(249, 112, 102, 0.12);
+}
+
+.lh-flash--warning {
+    border: 1px solid rgba(245, 193, 93, 0.4);
+    background: rgba(245, 193, 93, 0.1);
+}
+
+.lh-flash--info {
+    border: 1px solid rgba(92, 200, 255, 0.35);
+}
+
+.ai-card {
+    border: 1px solid rgba(212, 177, 93, 0.35);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.ai-card__label {
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.7rem;
+    color: var(--gold);
+    margin-bottom: 8px;
+}
+
+.ai-list,
+.ai-ordered {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--muted);
+}
+
+.severity-high {
+    color: var(--danger);
+}
+
+.severity-medium {
+    color: var(--warning);
+}
+
+.severity-low {
+    color: var(--success);
+}
+
+.pulse-line {
+    font-style: italic;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+.export-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+}
+
+.manager-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.lh-inline-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.dual-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 24px;
+}
+
+.lh-alert-list,
+.lh-ticket-list,
+.lh-notify-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.lh-notify-list li {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.lh-notify-list li.is-unread {
+    border-color: var(--gold);
+}
+
+.lh-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 16px;
+}
+
+.lh-stat-grid dd {
+    margin: 0;
+    font-size: 2rem;
+}
+
+.lh-reco-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+}
+
+.reco-card {
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    background: var(--panel-alt);
+}
+
+.inline-form {
+    display: inline;
+}
+
+.action-cell {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+#lh-stock-monitor.is-alerting {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px rgba(249, 112, 102, 0.45);
+}
+
+.sr-only-copy {
+    position: absolute;
+    left: -9999px;
+}
+
+.lh-input.is-invalid,
+.lh-select.is-invalid,
+.lh-textarea.is-invalid {
+    border-color: var(--danger);
+}
+
+form.shake {
+    animation: shake 0.45s ease;
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    33% {
+        transform: translateX(-4px);
+    }
+
+    66% {
+        transform: translateX(4px);
+    }
+}
+
+@media (max-width: 960px) {
+    .lh-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .lh-sidebar {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .lh-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+}

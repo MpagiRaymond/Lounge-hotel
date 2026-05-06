@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Monthly dining reviews</span>{% endblock %}
+{% block title %}Monthly dining reviews · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-5xl space-y-8">
+    <header class="relative overflow-hidden rounded-2xl border border-lounge-gold/25 bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/30 p-8 shadow-lg shadow-black/20">
+        <div class="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-lounge-gold/10 blur-3xl"></div>
+        <div class="relative flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+            <div class="max-w-xl">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-lounge-gold/90">F&amp;B intelligence</p>
+                <h1 class="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Monthly dining reviews</h1>
+                <p class="mt-3 text-sm leading-relaxed text-slate-400">
+                    One place for demand-style outlook, consumption trends, food &amp; beverage stock signals, and a manager-ready report. Refresh after inventory or review data changes; export when you need a PDF for the file.
+                </p>
+            </div>
+            <div class="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center lg:flex-col lg:items-stretch">
+                <form method="post" class="inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="refresh_dining_ai">
+                    <button type="submit" class="w-full rounded-xl bg-lounge-gold px-5 py-3 text-sm font-semibold text-slate-950 shadow-md shadow-lounge-gold/10 transition hover:opacity-95 active:scale-[0.99]">
+                        Run analysis
+                    </button>
+                </form>
+                {% if dining_intel and dining_intel.payload_html %}
+                <a class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-500/80 bg-slate-950/80 px-5 py-3 text-sm font-medium text-slate-100 backdrop-blur transition hover:border-lounge-gold/50 hover:bg-slate-900 hover:text-white"
+                    href="{% url 'hotel:manager_dining_intelligence_pdf' %}">
+                    <span aria-hidden="true">↓</span> Download PDF report
+                </a>
+                {% else %}
+                <span class="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/40 px-5 py-3 text-sm text-slate-500" title="Run analysis first">
+                    Download PDF report
+                </span>
+                {% endif %}
+            </div>
+        </div>
+        <dl class="relative mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div class="rounded-xl border border-slate-800/90 bg-slate-950/50 px-4 py-3">
+                <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Archived reviews</dt>
+                <dd class="mt-1 text-xl font-semibold tabular-nums text-white">{{ dining_review_count }}</dd>
+                <p class="mt-0.5 text-[11px] text-slate-500">In database (AI context)</p>
+            </div>
+            <div class="rounded-xl border border-slate-800/90 bg-slate-950/50 px-4 py-3">
+                <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">F&amp;B low stock</dt>
+                <dd class="mt-1 text-xl font-semibold tabular-nums {% if dining_fnb_low_stock %}text-amber-300{% else %}text-emerald-300/90{% endif %}">{{ dining_fnb_low_stock }}</dd>
+                <p class="mt-0.5 text-[11px] text-slate-500">SKUs at or below threshold</p>
+            </div>
+            <div class="col-span-2 rounded-xl border border-slate-800/90 bg-slate-950/50 px-4 py-3 sm:col-span-1">
+                <dt class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Latest report</dt>
+                <dd class="mt-1 text-sm font-medium text-slate-200">
+                    {% if dining_intel and dining_intel.payload_html %}
+                    {{ dining_intel.generated_at|date:"M j, Y · H:i" }}
+                    {% else %}
+                    <span class="text-slate-500">Not generated yet</span>
+                    {% endif %}
+                </dd>
+                <p class="mt-0.5 text-[11px] text-slate-500">Shown below after you run analysis</p>
+            </div>
+        </dl>
+    </header>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900/90 p-6 sm:p-8">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-800 pb-5">
+            <div>
+                <h2 class="text-lg font-semibold text-white">Analysis output</h2>
+                <p class="mt-1 text-sm text-slate-500">Structured cards from the model (or a rules snapshot if the API is offline).</p>
+            </div>
+        </div>
+
+        {% if dining_intel and dining_intel.payload_html %}
+        <div class="ai-deck mx-auto mt-8 max-w-3xl text-sm leading-relaxed text-slate-300 [&_article.ai-card]:shadow-sm [&_p]:my-2 [&_strong]:text-white [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:max-h-72 [&_pre]:overflow-auto [&_pre]:rounded-xl [&_pre]:border [&_pre]:border-slate-800 [&_pre]:bg-slate-950 [&_pre]:p-4 [&_pre]:text-xs [&_pre]:text-slate-400">
+            {{ dining_intel.payload_html|safe }}
+        </div>
+        {% else %}
+        <div class="mt-10 rounded-xl border border-dashed border-slate-700 bg-slate-950/40 px-6 py-14 text-center">
+            <p class="text-base font-medium text-slate-300">No report loaded</p>
+            <p class="mx-auto mt-2 max-w-md text-sm text-slate-500">
+                Use <span class="text-lounge-gold/90">Run analysis</span> above. With an Anthropic API key you get full narrative; without it you still get inventory and review-based heuristics in the same layout.
+            </p>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

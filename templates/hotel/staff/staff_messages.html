@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Staff · Messages</span>{% endblock %}
+{% block title %}Staff messages · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% if user.role == "receptionist" %}
+{% include "hotel/staff/receptionist_tabs.html" %}
+{% else %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="messages" %}
+{% endif %}
+
+<p class="mb-6 max-w-2xl text-sm text-slate-400">
+    Direct messages between team members only (manager, reception, housekeeping). Each message has one recipient — only that person sees it in their thread with you.
+</p>
+
+<div class="grid gap-6 lg:grid-cols-[minmax(200px,280px)_1fr]">
+    <aside class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <h2 class="text-xs font-semibold uppercase tracking-wide text-slate-500">Team</h2>
+        <ul class="mt-3 space-y-1 text-sm">
+            {% for row in peer_rows %}
+            {% with peer=row.peer %}
+            <li>
+                <a href="{% url 'hotel:staff_messages' %}?with={{ peer.pk }}" class="flex items-center justify-between gap-2 rounded-lg px-3 py-2 {% if partner and partner.pk == peer.pk %}bg-lounge-gold/15 text-lounge-gold ring-1 ring-lounge-gold/30{% else %}text-slate-300 hover:bg-slate-800{% endif %}" {% if row.unread %}title="{{ row.unread }} unread from {{ peer.get_full_name|default:peer.username }}"{% endif %}>
+                    <span class="truncate">{{ peer.get_full_name|default:peer.username }}</span>
+                    {% include "includes/unread_badge.html" with count=row.unread label="Unread in thread" %}
+                </a>
+            </li>
+            {% endwith %}
+            {% empty %}
+            <li class="px-3 py-2 text-xs text-slate-500">No other staff accounts.</li>
+            {% endfor %}
+        </ul>
+    </aside>
+
+    <section class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        {% if partner %}
+        <div class="border-b border-slate-800 pb-4">
+            <h1 class="text-lg font-semibold text-white">Conversation with {{ partner.get_full_name|default:partner.username }}</h1>
+            <p class="mt-1 text-xs text-slate-500">{{ partner.get_role_display }} · @{{ partner.username }}</p>
+        </div>
+
+        <div class="mt-6 max-h-[min(420px,50vh)] space-y-4 overflow-y-auto pr-2">
+            {% for m in thread %}
+            <div class="rounded-xl border {% if m.sender_id == user.pk %}border-lounge-gold/30 bg-slate-950/80 ml-8{% else %}border-slate-700 bg-slate-950 mr-8{% endif %} px-4 py-3 text-sm">
+                <div class="flex items-start justify-between gap-3">
+                    <p class="text-[10px] uppercase tracking-wide text-slate-500">{{ m.sender.get_full_name|default:m.sender.username }} · {{ m.created_at }}</p>
+                    <form method="post" class="shrink-0">
+                        {% csrf_token %}
+                        <input type="hidden" name="with" value="{{ partner.pk }}">
+                        <input type="hidden" name="delete_message_pk" value="{{ m.pk }}">
+                        <button
+                            type="submit"
+                            class="rounded border border-slate-700 px-2 py-1 text-[10px] uppercase tracking-wide text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                            title="Delete this message"
+                        >
+                            Delete
+                        </button>
+                    </form>
+                </div>
+                <p class="mt-2 whitespace-pre-wrap text-slate-200">{{ m.body }}</p>
+            </div>
+            {% empty %}
+            <p class="text-sm text-slate-500">No messages yet. Send the first one below.</p>
+            {% endfor %}
+        </div>
+
+        <form method="post" class="mt-8 space-y-4 border-t border-slate-800 pt-6">
+            {% csrf_token %}
+            <input type="hidden" name="with" value="{{ partner.pk }}">
+            {{ form.recipient.as_hidden }}
+            <div>
+                <label for="{{ form.body.id_for_label }}" class="block text-xs font-medium text-slate-500">Message to {{ partner.username }}</label>
+                <div class="mt-1">{{ form.body }}</div>
+                {% if form.body.errors %}<p class="mt-1 text-xs text-red-400">{{ form.body.errors.0 }}</p>{% endif %}
+            </div>
+            {% if form.non_field_errors %}
+            <p class="text-xs text-red-400">{{ form.non_field_errors }}</p>
+            {% endif %}
+            <button type="submit" class="rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Send</button>
+        </form>
+        {% else %}
+        <h1 class="text-lg font-semibold text-white">New message</h1>
+        <p class="mt-2 text-sm text-slate-400">Pick a colleague on the left, or choose a recipient below.</p>
+        <form method="post" class="mt-8 max-w-xl space-y-4">
+            {% csrf_token %}
+            <div>
+                <label for="{{ form.recipient.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.recipient.label }}</label>
+                <div class="mt-1">{{ form.recipient }}</div>
+                {% if form.recipient.errors %}<p class="mt-1 text-xs text-red-400">{{ form.recipient.errors.0 }}</p>{% endif %}
+            </div>
+            <div>
+                <label for="{{ form.body.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.body.label }}</label>
+                <div class="mt-1">{{ form.body }}</div>
+                {% if form.body.errors %}<p class="mt-1 text-xs text-red-400">{{ form.body.errors.0 }}</p>{% endif %}
+            </div>
+            {% if form.non_field_errors %}
+            <p class="text-xs text-red-400">{{ form.non_field_errors }}</p>
+            {% endif %}
+            <button type="submit" class="rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Send</button>
+        </form>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

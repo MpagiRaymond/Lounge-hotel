@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Reception · Handle complaints</span>{% endblock %}
+{% block title %}Handle complaints · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/receptionist_tabs.html" %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-8">
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b border-slate-800 pb-6">
+        <div>
+            <h1 class="text-xl font-semibold text-white">Complaints register</h1>
+            <p class="mt-2 text-sm text-slate-400">
+                All complaints on file — resolve, export, or remove rows. <a href="{% url 'hotel:receptionist_bookings' %}" class="text-lounge-gold hover:underline">Back to handle bookings</a>
+            </p>
+        </div>
+        <a href="{% url 'hotel:receptionist_export_complaints_xlsx' %}" class="shrink-0 rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-800">
+            Export Excel
+        </a>
+    </div>
+
+    {% if complaints_all %}
+    <div class="mt-6 flex flex-wrap items-center gap-3">
+        <form method="post" id="reception-bulk-delete-complaints" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_complaints_selected">
+            <button type="submit" class="rounded-lg border border-red-900/80 bg-red-950/40 px-4 py-2 text-xs font-semibold text-red-200 hover:bg-red-950/60">
+                Delete selected
+            </button>
+        </form>
+        <form method="post" class="inline" onsubmit="return confirm('Delete every complaint in the system?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="delete_all_complaints">
+            <button type="submit" class="rounded-lg border border-slate-600 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-800">
+                Delete all
+            </button>
+        </form>
+    </div>
+    <p class="mt-2 text-xs text-slate-500">Select rows, then “Delete selected”. “Delete all” removes every complaint row.</p>
+
+    <div class="mt-6 overflow-x-auto rounded-xl border border-slate-800">
+        <table class="min-w-full divide-y divide-slate-800 text-sm">
+            <thead class="bg-slate-950 text-left text-xs uppercase text-slate-500">
+                <tr>
+                    <th class="w-10 px-4 py-3"></th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3">Subject</th>
+                    <th class="px-4 py-3">Guest</th>
+                    <th class="px-4 py-3">Created</th>
+                    <th class="px-4 py-3">Details</th>
+                    <th class="px-4 py-3"></th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+                {% for row in complaints_all %}
+                <tr>
+                    <td class="px-4 py-3 align-top">
+                        <input type="checkbox" name="complaint_ids" value="{{ row.pk }}" form="reception-bulk-delete-complaints" class="rounded border-slate-600 bg-slate-950">
+                    </td>
+                    <td class="px-4 py-3 align-top text-[10px] uppercase tracking-wide text-amber-200/90">{{ row.get_status_display }}</td>
+                    <td class="px-4 py-3 align-top font-medium text-white">{{ row.subject }}</td>
+                    <td class="px-4 py-3 align-top text-xs text-slate-500">{{ row.guest.username }}</td>
+                    <td class="px-4 py-3 align-top whitespace-nowrap text-xs text-slate-500">{{ row.created_at }}</td>
+                    <td class="px-4 py-3 align-top text-slate-400">{{ row.details|truncatechars:120 }}</td>
+                    <td class="px-4 py-3 align-top whitespace-nowrap">
+                        {% if row.status != 'resolved' %}
+                        <form method="post" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="close_complaint_pk" value="{{ row.pk }}">
+                            <button type="submit" class="rounded-lg border border-slate-600 px-3 py-1.5 text-xs hover:bg-slate-800">
+                                Mark resolved
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-xs text-slate-600">—</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="mt-8 text-sm text-slate-500">No complaints on file.</p>
+    {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Reception · Book for guest</span>{% endblock %}
+{% block title %}Book for guest · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/receptionist_tabs.html" %}
+
+<p class="mb-6 max-w-3xl text-sm text-slate-400">
+    Create a room reservation on an existing guest account (walk-in, companion, or phone booking).
+    Choose whether to bill later, take a <strong class="text-slate-300">partial</strong> toward the folio, or log <strong class="text-slate-300">full</strong> payment.
+    Folio total is <span class="text-lounge-gold">nightly rate × nights</span>; partials and balance due appear on <a href="{% url 'hotel:receptionist_billing' %}" class="text-lounge-gold hover:underline">Billing</a>.
+    Need an account first? <a href="{% url 'hotel:receptionist_add_guest' %}" class="text-lounge-gold hover:underline">Add guest</a>.
+</p>
+
+<div class="grid gap-8 lg:grid-cols-3">
+    <section class="lg:col-span-2 rounded-2xl border border-slate-800 bg-slate-900 p-8">
+        <h1 class="text-xl font-semibold text-white">New reservation</h1>
+        <form method="post" class="mt-8 space-y-6">
+            {% csrf_token %}
+            {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-900/60 bg-red-950/30 px-3 py-2 text-sm text-red-200">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div class="sm:col-span-2">
+                    <label for="{{ form.guest.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.guest.label }}</label>
+                    <div class="mt-1">{{ form.guest }}</div>
+                    {% if form.guest.errors %}<p class="mt-1 text-xs text-red-400">{{ form.guest.errors.0 }}</p>{% endif %}
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="{{ form.room.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.room.label }}</label>
+                    <div class="mt-1">{{ form.room }}</div>
+                    {% if form.room.errors %}<p class="mt-1 text-xs text-red-400">{{ form.room.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.check_in.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.check_in.label }}</label>
+                    <div class="mt-1">{{ form.check_in }}</div>
+                    {% if form.check_in.errors %}<p class="mt-1 text-xs text-red-400">{{ form.check_in.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.check_out.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.check_out.label }}</label>
+                    <div class="mt-1">{{ form.check_out }}</div>
+                    {% if form.check_out.errors %}<p class="mt-1 text-xs text-red-400">{{ form.check_out.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div>
+                <p class="text-xs font-medium text-slate-500">{{ form.payment_option.label }}</p>
+                <div class="mt-3 space-y-2 text-sm text-slate-300">
+                    {% for choice in form.payment_option %}
+                    <label class="flex cursor-pointer items-start gap-2 rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 hover:border-slate-600">
+                        <span class="mt-0.5">{{ choice.tag }}</span>
+                        <span>{{ choice.choice_label }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+                {% if form.payment_option.errors %}<p class="mt-1 text-xs text-red-400">{{ form.payment_option.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="grid gap-6 sm:grid-cols-2">
+                <div>
+                    <label for="{{ form.initial_payment.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.initial_payment.label }}</label>
+                    <div class="mt-1">{{ form.initial_payment }}</div>
+                    {% if form.initial_payment.errors %}<p class="mt-1 text-xs text-red-400">{{ form.initial_payment.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label for="{{ form.payment_method.id_for_label }}" class="block text-xs font-medium text-slate-500">{{ form.payment_method.label }}</label>
+                    <div class="mt-1">{{ form.payment_method }}</div>
+                    {% if form.payment_method.errors %}<p class="mt-1 text-xs text-red-400">{{ form.payment_method.errors.0 }}</p>{% endif %}
+                </div>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <button type="submit" class="rounded-lg bg-lounge-gold px-4 py-2 text-sm font-semibold text-slate-950 hover:opacity-90">Create reservation</button>
+                <a href="{% url 'hotel:receptionist_bookings' %}" class="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800">Cancel</a>
+            </div>
+        </form>
+    </section>
+
+    <aside class="rounded-2xl border border-slate-800 bg-slate-900 p-6">
+        <h2 class="text-sm font-semibold uppercase tracking-wide text-slate-500">Folio preview</h2>
+        <dl class="mt-4 space-y-3 text-sm">
+            <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Nights</dt>
+                <dd id="desk-folio-nights" class="font-mono text-white">—</dd>
+            </div>
+            <div class="flex justify-between gap-4">
+                <dt class="text-slate-500">Est. folio total</dt>
+                <dd id="desk-folio-total" class="font-mono text-lounge-gold">—</dd>
+            </div>
+        </dl>
+        <p class="mt-4 text-xs text-slate-600">Preview only; server validates availability and amounts.</p>
+    </aside>
+</div>
+
+<script>
+(function () {
+  var room = document.getElementById("desk-book-room");
+  var ci = document.getElementById("desk-book-check-in");
+  var co = document.getElementById("desk-book-check-out");
+  var elNights = document.getElementById("desk-folio-nights");
+  var elTotal = document.getElementById("desk-folio-total");
+  if (!room || !ci || !co || !elNights || !elTotal) return;
+
+  var rates = {
+    {% for r in form.room.field.queryset %}
+    "{{ r.pk }}": {{ r.price_per_night }}{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  };
+
+  function fmt(n) {
+    if (n === null || n === undefined || isNaN(n)) return "—";
+    var sym = window.LH_CURRENCY_SYMBOL || "USh";
+    return sym + " " + Math.round(n).toLocaleString();
+  }
+
+  function run() {
+    var rate = parseFloat(rates[room.value]);
+    if (!ci.value || !co.value || isNaN(rate)) {
+      elNights.textContent = "—";
+      elTotal.textContent = "—";
+      return;
+    }
+    var d0 = new Date(ci.value + "T12:00:00");
+    var d1 = new Date(co.value + "T12:00:00");
+    var ms = d1 - d0;
+    var nights = Math.round(ms / 86400000);
+    if (nights < 1) {
+      elNights.textContent = "—";
+      elTotal.textContent = "—";
+      return;
+    }
+    elNights.textContent = String(nights);
+    elTotal.textContent = fmt(nights * rate);
+  }
+
+  room.addEventListener("change", run);
+  ci.addEventListener("change", run);
+  co.addEventListener("change", run);
+  run();
+})();
+</script>
+{% endblock %}

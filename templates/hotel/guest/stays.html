@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Guest · My stays</span>{% endblock %}
+{% block title %}My stays · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+<div class="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+    <div class="aspect-[4/1] w-full max-h-36 overflow-hidden bg-slate-800 sm:max-h-none">
+        <img src="{{ guest_banner_urls.guest_stays_banner }}" alt="" class="h-full w-full object-cover" width="800" height="200" loading="lazy" />
+    </div>
+    <div class="p-6">
+    <h1 class="text-xl font-semibold text-white">Reservation timeline</h1>
+    <p class="mt-2 text-sm text-slate-400">
+        New stays are recorded when payment completes from the <a href="{% url 'hotel:guest_dashboard' %}" class="text-lounge-gold hover:underline">dashboard room cards</a>.
+    </p>
+    {% if stays %}
+    <div class="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+        {% for stay in stays %}
+        <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-lg shadow-black/20">
+            <div class="aspect-[16/10] w-full shrink-0 overflow-hidden bg-slate-800">
+                {% if stay.room %}
+                <img src="{{ stay.room.get_card_image_url }}" alt="{{ stay.room.title }} — room photo" class="h-full w-full object-cover" width="480" height="300" loading="lazy" />
+                {% else %}
+                <img src="{{ guest_banner_urls.guest_stays_banner }}" alt="" class="h-full w-full object-cover" width="480" height="300" loading="lazy" />
+                {% endif %}
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+                <p class="font-mono text-xs text-slate-500">{{ stay.reservation_code }}</p>
+                <h2 class="mt-1 text-lg font-semibold text-white">
+                    <span class="text-lounge-gold">Room {{ stay.room_number }}</span>
+                    {% if stay.room %}<span class="block text-sm font-normal text-slate-400">{{ stay.room.title }}</span>{% endif %}
+                </h2>
+                <dl class="mt-4 space-y-2 text-sm text-slate-400">
+                    <div class="flex justify-between gap-2">
+                        <dt>Check-in</dt>
+                        <dd class="text-slate-300">{{ stay.check_in }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt>Check-out</dt>
+                        <dd class="text-slate-300">{{ stay.check_out }}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt>Rate / night</dt>
+                        <dd class="text-slate-300">{% if stay.room %}{{ currency_symbol }} {{ stay.room.price_per_night|floatformat:0|intcomma }}{% else %}—{% endif %}</dd>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <dt>Stay total</dt>
+                        <dd class="font-medium text-lounge-gold">{% if stay.stay_line_total %}{{ currency_symbol }} {{ stay.stay_line_total|floatformat:0|intcomma }}{% else %}—{% endif %}</dd>
+                    </div>
+                </dl>
+                <div class="mt-4 flex flex-wrap items-center gap-2">
+                    {% if stay.is_paid %}
+                    <span class="rounded-full bg-emerald-500/20 px-2 py-1 text-[10px] font-medium uppercase text-emerald-300">Paid</span>
+                    {% else %}
+                    <span class="rounded-full bg-amber-500/20 px-2 py-1 text-[10px] font-medium uppercase text-amber-200">Unpaid</span>
+                    {% endif %}
+                    <span class="rounded-full border border-slate-600 px-2 py-1 text-[10px] uppercase text-slate-300">{{ stay.get_status_display }}</span>
+                </div>
+                {% if not stay.is_paid %}
+                <form method="post" class="mt-4 flex flex-col gap-2 border-t border-slate-800 pt-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="pay_stay">
+                    <input type="hidden" name="stay_id" value="{{ stay.id }}">
+                    <select name="method"
+                        class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-2 text-xs text-slate-100">
+                        <option value="card">Card</option>
+                        <option value="mobile_money">Mobile money</option>
+                        <option value="cash">Cash</option>
+                    </select>
+                    <button type="submit" class="w-full rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-emerald-400">
+                        Pay now
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="mt-8 text-center text-sm text-slate-500">No stays on file.</p>
+    {% endif %}
+    </div>
+</div>
+{% endblock %}

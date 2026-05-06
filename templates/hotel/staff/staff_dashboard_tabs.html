@@ -1,0 +1,20 @@
+{# Horizontal tabs: primary portal screen vs staff messaging (non-guest roles). #}
+{% with active=active|default:"dashboard" %}
+<nav class="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-900/80 p-1 text-sm" aria-label="Staff portal sections">
+    {% if user.role == "manager" %}
+    <a href="{% url 'hotel:manager_dashboard' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'dashboard' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Dashboard</a>
+    <a href="{% url 'hotel:manager_room_rates' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'room_rates' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Room rates</a>
+    <a href="{% url 'hotel:manager_guest_images' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'guest_images' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Guest photos</a>
+    <a href="{% url 'hotel:manager_housekeeping_schedule' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'hk_schedule' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">HK schedule</a>
+    <a href="{% url 'hotel:manager_room_management' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'room_management' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Room management</a>
+    <a href="{% url 'hotel:manager_inventory' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'inventory' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Inventory</a>
+    {% elif user.role == "receptionist" %}
+    <a href="{% url 'hotel:receptionist_bookings' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'dashboard' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Desk overview</a>
+    {% elif user.role == "housekeeper" %}
+    <a href="{% url 'hotel:housekeeper_dashboard' %}" class="rounded-lg px-3 py-2 font-medium {% if active == 'dashboard' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">Housekeeping</a>
+    {% endif %}
+    <a href="{% url 'hotel:staff_messages' %}" class="inline-flex items-center gap-0.5 rounded-lg px-3 py-2 font-medium {% if active == 'messages' %}bg-lounge-gold/20 text-lounge-gold ring-1 ring-lounge-gold/40{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}" {% if staff_unread_messages_count %}title="{{ staff_unread_messages_count }} unread staff message{{ staff_unread_messages_count|pluralize }}"{% endif %}>
+        <span>Staff messages</span>{% include "includes/unread_badge.html" with count=staff_unread_messages_count label="Unread staff messages" %}
+    </a>
+</nav>
+{% endwith %}

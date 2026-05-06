@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="LOUNGE HOTEL Management System">
+    <title>{% block title %}LOUNGE HOTEL{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              lounge: {
+                gold: '#D4B15D',
+                dark: '#0F172A'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100">
+{% if user.is_authenticated %}
+<div class="min-h-screen grid grid-cols-1 md:grid-cols-[260px_1fr]">
+    <aside class="bg-slate-900 border-r border-slate-800 p-6 flex flex-col gap-6">
+        <div>
+            <p class="text-xl font-bold tracking-widest text-lounge-gold">LOUNGE HOTEL</p>
+            <p class="text-xs text-slate-400">Professional HMS</p>
+        </div>
+        <nav class="flex flex-col gap-2 text-sm">
+            {% if user.role == 'guest' %}
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_dashboard' %}">Guest dashboard</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_stays' %}">My stays</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_recommended' %}">Recommended</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800 inline-flex items-center gap-0.5" href="{% url 'hotel:guest_notifications' %}" {% if guest_unread_notifications_count %}title="{{ guest_unread_notifications_count }} unread notification{{ guest_unread_notifications_count|pluralize }}"{% endif %}><span>Notifications</span>{% include "includes/unread_badge.html" with count=guest_unread_notifications_count label="Unread notifications" %}</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_complaints' %}">Complaints</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_service' %}">Service requests</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_orders' %}">Dining orders</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:guest_feedback' %}">Guest comments</a>
+            {% elif user.role == 'manager' %}
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:manager_dashboard' %}">Manager dashboard</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800 inline-flex items-center gap-0.5" href="{% url 'hotel:staff_messages' %}" {% if staff_unread_messages_count %}title="{{ staff_unread_messages_count }} unread staff message{{ staff_unread_messages_count|pluralize }}"{% endif %}><span>Staff messages</span>{% include "includes/unread_badge.html" with count=staff_unread_messages_count label="Unread staff messages" %}</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:manager_inventory' %}">Inventory &amp; alerts</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:manager_room_management' %}">Room management</a>
+                <p class="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Operational views</p>
+                <div class="flex flex-col gap-1 border-l border-lounge-gold/30 pl-2 ml-2">
+                    <a class="px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800 border border-transparent hover:border-slate-700" href="{% url 'hotel:manager_fnb_snapshot' %}">F&amp;B stock snapshot</a>
+                    <a class="px-3 py-2 rounded-lg text-slate-200 hover:bg-slate-800 border border-transparent hover:border-slate-700" href="{% url 'hotel:manager_guest_reflections' %}">Recent guest reflections</a>
+                </div>
+                <a class="px-3 py-2 rounded hover:bg-slate-800 mt-1" href="{% url 'hotel:manager_food_review' %}">Monthly dining reviews</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:manager_feedback_audit' %}">Feedback audit</a>
+            {% elif user.role == 'receptionist' %}
+                <p class="px-3 pt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Front desk</p>
+                <a class="px-3 py-2 rounded hover:bg-slate-800 inline-flex items-center gap-0.5" href="{% url 'hotel:staff_messages' %}" {% if staff_unread_messages_count %}title="{{ staff_unread_messages_count }} unread staff message{{ staff_unread_messages_count|pluralize }}"{% endif %}><span>Staff messages</span>{% include "includes/unread_badge.html" with count=staff_unread_messages_count label="Unread staff messages" %}</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_bookings' %}">Handle bookings</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_desk_book_room' %}">Book for guest</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_billing' %}">Payments &amp; billing</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_orders' %}">Guest orders</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_complaints' %}">Handle complaints</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_housekeeping' %}">Housekeeping coordination</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_guest_records' %}">Guest records</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:receptionist_add_guest' %}">Add guest</a>
+            {% elif user.role == 'housekeeper' %}
+                <a class="px-3 py-2 rounded hover:bg-slate-800 inline-flex items-center gap-0.5" href="{% url 'hotel:staff_messages' %}" {% if staff_unread_messages_count %}title="{{ staff_unread_messages_count }} unread staff message{{ staff_unread_messages_count|pluralize }}"{% endif %}><span>Staff messages</span>{% include "includes/unread_badge.html" with count=staff_unread_messages_count label="Unread staff messages" %}</a>
+                <a class="px-3 py-2 rounded hover:bg-slate-800" href="{% url 'hotel:housekeeper_dashboard' %}">Housekeeping board</a>
+            {% endif %}
+        </nav>
+        <div class="mt-auto text-xs text-slate-400 space-y-3">
+            <p>Signed in as <span class="text-slate-200">{{ user.username }}</span></p>
+            <form action="{% url 'accounts:logout' %}" method="post">
+                {% csrf_token %}
+                <button class="w-full rounded bg-slate-800 hover:bg-slate-700 px-3 py-2 text-left">Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <div class="flex flex-col">
+        <header class="border-b border-slate-800 px-6 py-4 bg-slate-900/70 backdrop-blur">
+            <div class="text-sm text-slate-300">{% block breadcrumbs %}LOUNGE HOTEL{% endblock %}</div>
+            {% if messages %}
+            <div class="mt-3 space-y-2">
+                {% for message in messages %}
+                <div class="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </header>
+        <main class="p-6">{% block content %}{% endblock %}</main>
+    </div>
+</div>
+{% else %}
+<header class="px-6 md:px-10 py-5 border-b border-slate-800 flex items-center justify-between">
+    <div class="font-bold tracking-widest text-lounge-gold">LOUNGE HOTEL</div>
+    <nav class="flex gap-4 text-sm">
+        <a href="{% url 'accounts:landing' %}" class="hover:text-lounge-gold">Home</a>
+        <a href="{% url 'accounts:login' %}" class="hover:text-lounge-gold">Sign in</a>
+        <a href="{% url 'accounts:signup' %}" class="bg-lounge-gold text-slate-950 px-3 py-1.5 rounded">Create guest account</a>
+    </nav>
+</header>
+{% if messages %}
+<div class="p-6 space-y-2">
+    {% for message in messages %}
+    <div class="rounded border border-slate-700 bg-slate-900 px-3 py-2 text-sm">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+<main class="px-6 md:px-10 py-8">{% block public_content %}{% endblock %}</main>
+{% endif %}
+{% block extra_footer %}{% endblock %}
+<script>window.LH_CURRENCY_SYMBOL = "{{ currency_symbol|default:'USh'|escapejs }}";</script>
+{% block extra_js %}
+    {% if user.is_authenticated %}
+        <script>window.LH_NOTIFY_PULSE_URL = "{% url 'hotel:notify_pulse' %}";</script>
+        <script>window.LH_USER_ROLE = "{{ user.role|escapejs }}";</script>
+        <script type="module" src="{% static 'js/whatsapp_style_alerts.js' %}"></script>
+        {% if user.role == 'manager' or user.role == 'receptionist' or user.role == 'housekeeper' %}
+            <script>window.LH_LOW_STOCK_URL = "{% url 'hotel:low_stock_pulse' %}";</script>
+            <script type="module" src="{% static 'js/stock_alerts.js' %}"></script>
+        {% elif user.role == 'guest' %}
+            <script type="module" src="{% static 'js/forms_validate.js' %}"></script>
+        {% endif %}
+    {% endif %}
+{% endblock %}
+</body>
+</html>

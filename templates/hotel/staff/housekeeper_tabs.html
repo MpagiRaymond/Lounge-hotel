@@ -1,0 +1,13 @@
+{# Sub-navigation between housekeeping service queue and the room field board. #}
+{% with hk_active=hk_active|default:"requests" %}
+<nav class="mb-6 flex flex-wrap gap-1 rounded-xl border border-slate-800 bg-slate-950/60 p-1 text-sm" aria-label="Housekeeping sections">
+    <a href="{% url 'hotel:housekeeper_dashboard' %}"
+        class="rounded-lg px-3 py-2 font-medium {% if hk_active == 'requests' %}bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/35{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">
+        Service requests
+    </a>
+    <a href="{% url 'hotel:housekeeper_board' %}"
+        class="rounded-lg px-3 py-2 font-medium {% if hk_active == 'board' %}bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/35{% else %}text-slate-400 hover:bg-slate-800 hover:text-slate-200{% endif %}">
+        Room board
+    </a>
+</nav>
+{% endwith %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block breadcrumbs %}<span class="text-slate-300">Manager · Housekeeping schedule</span>{% endblock %}
+{% block title %}Housekeeping schedule · LOUNGE HOTEL{% endblock %}
+
+{% block content %}
+{% include "hotel/staff/staff_dashboard_tabs.html" with active="hk_schedule" %}
+<section class="rounded-2xl border border-slate-800 bg-slate-900 p-6 md:p-8">
+    <div class="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+        <div>
+            <p class="text-xs uppercase tracking-wider text-lounge-gold">Operations</p>
+            <h1 class="mt-2 text-2xl font-semibold text-white">Housekeeping weekly roster</h1>
+            <p class="mt-2 max-w-2xl text-sm text-slate-400">
+                Assign one housekeeper per <span class="text-slate-300">section</span> for each day. Sections are hotel zones (wings, public areas, laundry). Clear the dropdown and save to remove an assignment.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="?week={{ prev_week|date:'Y-m-d' }}" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">← Previous week</a>
+            <a href="?week={{ next_week|date:'Y-m-d' }}" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">Next week →</a>
+            <a href="?" class="rounded-lg border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800">This week</a>
+        </div>
+    </div>
+
+    {% if not sections %}
+    <p class="mt-8 text-sm text-amber-200/90">No active housekeeping sections. Add them in the admin under Housekeeping sections, or run migrations to load defaults.</p>
+    {% elif not housekeepers %}
+    <p class="mt-8 text-sm text-amber-200/90">No active housekeeper accounts. Create staff users with the housekeeper role to use this schedule.</p>
+    {% else %}
+    <p class="mt-6 text-sm text-slate-500">
+        Week of <span class="font-medium text-slate-300">{{ week_start|date:"M j" }}</span> – <span class="font-medium text-slate-300">{{ week_end|date:"M j, Y" }}</span>
+    </p>
+
+    <div class="mt-6 overflow-x-auto rounded-xl border border-slate-800">
+        <table class="min-w-[720px] w-full divide-y divide-slate-800 text-sm">
+            <thead class="bg-slate-950 text-left text-xs uppercase text-slate-500">
+                <tr>
+                    <th class="sticky left-0 z-10 bg-slate-950 px-4 py-3 font-medium">Section</th>
+                    {% for d in week_dates %}
+                    <th class="px-3 py-3 font-medium whitespace-nowrap {% if d == today %}text-lounge-gold{% endif %}">
+                        {{ d|date:"D" }}<br><span class="text-[11px] font-normal text-slate-400">{{ d|date:"M j" }}</span>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800">
+                {% for row in grid %}
+                <tr class="align-top">
+                    <td class="sticky left-0 z-10 bg-slate-900 px-4 py-3 font-medium text-white border-r border-slate-800">{{ row.section.name }}</td>
+                    {% for cell in row.cells %}
+                    <td class="px-2 py-2 {% if cell.date == today %}bg-lounge-gold/5{% endif %}">
+                        <form method="post" class="flex flex-col gap-1.5">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="save_hk_assignment">
+                            <input type="hidden" name="work_date" value="{{ cell.date|date:'Y-m-d' }}">
+                            <input type="hidden" name="section_id" value="{{ row.section.pk }}">
+                            <label class="sr-only" for="hk-{{ row.section.pk }}-{{ cell.date|date:'Y-m-d' }}">Housekeeper for {{ row.section.name }} on {{ cell.date }}</label>
+                            <select name="housekeeper_id" id="hk-{{ row.section.pk }}-{{ cell.date|date:'Y-m-d' }}" class="w-full max-w-[10rem] rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs text-slate-100 focus:border-lounge-gold focus:outline-none focus:ring-1 focus:ring-lounge-gold">
+                                <option value="">— Clear —</option>
+                                {% for hk in housekeepers %}
+                                <option value="{{ hk.pk }}" {% if cell.assignment and cell.assignment.housekeeper_id == hk.pk %}selected{% endif %}>{{ hk.get_full_name|default:hk.username }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="rounded-md bg-slate-800 px-2 py-1 text-[11px] font-medium text-slate-200 hover:bg-slate-700">Save</button>
+                        </form>
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
